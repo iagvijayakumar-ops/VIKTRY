@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#080A0F"/>
+  <rect x="16" y="16" width="480" height="480" rx="96" stroke="#C6FF00" stroke-opacity="0.25" stroke-width="8"/>
+  <!-- Left Wing Blade -->
+  <path d="M96 128L204 128L256 320L212 396L96 128Z" fill="url(#viktryGrad)"/>
+  <!-- Right Apex Wing Blade -->
+  <path d="M416 128L308 128L236 396L284 396L416 128Z" fill="#F8FAFC"/>
+  <!-- Center Floating Apex Diamond -->
+  <path d="M256 112L284 168L256 224L228 168L256 112Z" fill="#C6FF00"/>
+  <defs>
+    <linearGradient id="viktryGrad" x1="96" y1="128" x2="256" y2="396" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C6FF00"/>
+      <stop offset="1" stop-color="#00E5FF"/>
+    </linearGradient>
+  </defs>
+</svg>

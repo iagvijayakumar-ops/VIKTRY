@@ -1,89 +1,108 @@
-<div align="center">
+# VIKTRY — Personal Fitness Command Center
 
-# ⚡ FORMA — Personal Fitness Command Center
-### *Train with intention. Track your evolution.*
-
-[![React 19](https://img.shields.io/badge/React-19.0-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-7.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-38BDF8?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL_%2B_RLS-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
-[![PWA Ready](https://img.shields.io/badge/PWA-Installable-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white)](https://web.dev/progressive-web-apps/)
-[![Capacitor Android](https://img.shields.io/badge/Capacitor-Android_.apk-1199EE?style=for-the-badge&logo=android&logoColor=white)](https://capacitorjs.com/)
-
-</div>
+> **Elite Hypertrophy, Cardio & Recovery Intelligence for Vijayakumar**  
+> *100% Free Forever • Zero Paywalls • Standalone PWA & Android App Ready*
 
 ---
 
 ## 🚀 Overview
-**FORMA** is a flagship, production-grade personal athletic operating system designed for serious lifters, athletes, and fitness enthusiasts. It unifies structured 6-day hypertrophy training, daily cardiovascular conditioning, recovery intelligence, and longitudinal performance analytics into an electrifying **Electric Dopamine & Obsidian Liquid Glass** interface.
+
+**VIKTRY** is a state-of-the-art, high-performance personal fitness command center designed for uncompromising athletes. Built with an **Apple Liquid Glass Obsidian Dark** aesthetic and electrified with vibrant neon accent themes, VIKTRY bridges the gap between elite strength coaching and effortless gym-floor execution.
+
+Featuring 139+ verified, locally bundled exercise GIF animations, realistic anatomical muscle maps, an ultra-detailed set telemetry engine, and offline-first PWA capabilities, VIKTRY delivers a frictionless training experience.
 
 ---
 
-## ✨ Core Features & Architecture
+## 💎 Core Architecture & 100% Free Unlocked Features
 
-### 1. ⚡ Electric Dopamine & Obsidian Liquid Glass UI
-- **Deep Space Obsidian Canvas (`#090B10`)**: Designed for gym-floor legibility and zero glare.
-- **Electric Volt (#C6FF00)**: Instant dopamine feedback on set completion with haptic micro-bursts and glowing sweeps.
-- **Hyper Coral (#FF3B5C)** & **Electric Cyan (#00E5FF)**: High-intensity push and cardio accents.
-- **PR Gold (#FFB800)**: Instant celebration toasts upon unlocking new personal records.
-
-### 2. 🎬 Real Exercise Visual Demos & Library
-- 40+ preloaded exercises equipped with high-clarity animated loop GIFs and Form Coach Sheets (Setup, Execution, Cues, and Mistakes to Avoid).
-- 72x72px live animated thumbnails on every active workout row without disrupting rest timers.
-
-### 3. 🎯 Gym-Floor Practical Shortcuts
-- **Sweaty-Hands Thumb Steppers**: Quick `-2.5 / +2.5 kg` and `-1 / +1 rep` adjustments.
-- **1-Tap "Fill Last"**: Pre-populates today's sets with last week's working weights.
-- **Equipment Setup Pins**: Persistent setup notes per machine (e.g., seat pin #4, cable height #7).
-- **Progressive Overload Autopilot**: Calculates and displays exact targets to beat today.
-- **Auto-Wake Screen Lock**: Keeps the display active mid-set using the Screen Wake Lock API.
-- **Viral 9:16 Flex Card Generator**: Export shareable Story PNGs with fun real-world weight comparisons.
-
-### 4. 🤖 Profile Tab: AI Trainer / Agent Prompt Exporter
-- Compile weeks of training logs, cardio, and body weight trendlines into a ready-to-paste expert coaching prompt (`.md` download or 1-tap clipboard copy) for LLM review.
-
-### 5. 📱 PWA & Native Android Packaging
-- Production-ready PWA Service Worker offline caching.
-- Capacitor configuration for generating native Android `.apk` binaries.
+- **100% Free Forever**: Zero paywalls, no subscription tiers, no locked badges, and no Stripe/Razorpay friction. All advanced analytics and AI coach prompt exports are fully unlocked for every user.
+- **Dedicated Athlete Profile**: Configured for **Vijayakumar** (`iagvijayakumar@gmail.com`) with custom avatar and personalized progress telemetry.
+- **Mobile-First Ergonomics**: Designed for the gym floor with a 44px+ touch hitbox standard, fixed thumb-zone bottom navigation, and a simulated **Mobile Handheld Shell** mode for desktop previews.
+- **Liquid Glass Theme Presets**: Switch instantly between 4 stunning neon-accented dark themes:
+  - `obsidian-volt` (Electric Lime `#C6FF00`)
+  - `liquid-obsidian` (Cyan `#00E5FF`)
+  - `solar-crimson` (Crimson Flame `#FF3366`)
+  - `amoled-stealth` (Pure OLED Black `#000000`)
 
 ---
 
-## 🛠️ Tech Stack
-- **Frontend**: React 19, TypeScript, Tailwind CSS v4, Framer Motion, Lucide Icons, Recharts, HTML-to-Image.
-- **Backend & Auth**: Supabase (PostgreSQL, Row Level Security, Auth).
-- **Mobile Packaging**: Vite PWA plugin + Capacitor Android bridge.
+## ⚡ Key Features & Gym-Floor Shortcuts
+
+### 1. 139+ Local Exercise GIF Visual System
+- Every workout exercise and the comprehensive **Exercise Library** feature crisp, looping `.gif` visual demonstrations bundled locally in `/public/exercises/gifs/`.
+- Zero broken links, zero reliance on unstable external CDNs, and fully functional offline in low-signal gym basements.
+
+### 2. Upgraded Realistic Human `<MuscleMap />`
+- Interactive Front and Back human muscle silhouettes featuring sculpted, organic curved Bézier paths for Deltoids, Pectorals, Biceps, Forearms, 6-pack Rectus Abdominis, Obliques, Quads, Calves, Traps, Lats, Triceps, Glutes, and Hamstrings.
+- Color-coded training volume visualization (Cold $\rightarrow$ Warm $\rightarrow$ Optimal Hypertrophy $\rightarrow$ Overreached).
+
+### 3. Ultra-Detailed "Capture Everything" Set Data Engine
+- **Primary Inline Row**: `[Set # / Type] | [Previous Ghost] | [Weight (-/+)] | [Reps (-/+)] | [Details ⋯] | [✓ Complete]`
+- **Expandable Full Set Data Drawer (`⋯`)**:
+  - **Set Type**: Warmup (`W`), Normal (`N`), Drop Set (`D`), Failure (`F`), Rest-Pause (`RP`), Myo-Reps (`MYO`), Peak Contraction (`P`).
+  - **Effort Scale**: Toggle between **RPE** (6.0–10.0) and **RIR** (5–0).
+  - **Tempo Logging**: Eccentric – Pause – Concentric – Top (e.g., `3-1-1-0`).
+  - **Rest & Side Telemetry**: Actual rest timer taken, Unilateral Left/Right reps, Load Modifier (`standard`, `weighted`, `assisted`), and Grip/Stance variation.
+  - **Form Quality & Notes**: Clean, Grind, Form Breakdown, or Joint Tight/Pain tags plus custom notes.
+
+### 4. Gym-Floor Tactical Shortcuts
+- **1-Tap Gym Run Focus Mode**: Enlarges active bench-side controls for effortless tracking between sets.
+- **Machine Busy — Defer Exercise**: Instantly moves an occupied exercise to the bottom of today's queue without disrupting workout state.
+- **1-Tap Equipment Occupied — Smart Swap**: Suggests 3 biomechanically equivalent alternatives filtered by your gym's available equipment with looping GIF previews.
+- **Supersets, Trisets & Circuits**: Group exercises together with automatic set-by-set cycling.
+- **Live Ghost Racer Target Bar**: Real-time comparison against your previous session's performance.
+- **Hands-Free Voice-to-Set Logger**: Web Speech API integration supporting natural voice commands (e.g., *"80 kg for 10 reps RPE 8.5"*).
+
+### 5. Progress Analytics & Circumference Tracker
+- **Body Measurements & Circumference Tracker**: Track Chest, Waist, Shoulders, Left/Right Arms, Left/Right Thighs, and Calves (in `cm`) with interactive trendline charts.
+- **Weekly Muscle Volume Landmarks**: Monitor MEV (Minimum Effective Volume) and MRV (Maximum Recoverable Volume) across all muscle groups.
+- **Body Weight 7-Day Moving Average & Before/After Photo Swipe Slider**.
+
+### 6. Profile "AI Coach Prompt" Week-Range Exporter
+- Filter training logs by week range (e.g., Week 1 to Week 5).
+- Export structured training telemetry, set types, RPE/RIR, and body measurements as a ready-to-paste prompt for AI coaches or LLMs.
+
+### 7. Data Ownership & Backup
+- **1-Tap Full JSON Backup & Restore**: Instantly export or import your entire workout history, body measurements, and user preferences.
 
 ---
 
-## 📦 Getting Started & Local Development
+## 📱 PWA Installation & Native Android APK
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/your-username/forma-fitness.git
-   cd forma-fitness
-   ```
-
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-
-3. **Run development server**:
-   ```bash
-   npm run dev
-   ```
-
-4. **Build for production**:
-   ```bash
-   npm run build
-   ```
+VIKTRY is built as a Progressive Web App (PWA) with offline capabilities:
+- **Instant PWA Installation**: Tap **"Install VIKTRY"** in the header on Android Chrome, iOS Safari, or Desktop.
+- **Capacitor 8 Android APK**: Bundle into a native Android app using:
+  ```bash
+  npm run mobile:android
+  ```
 
 ---
 
-## 📱 Native Android App (.apk) Build Guide
-See [ANDROID_BUILD_GUIDE.md](ANDROID_BUILD_GUIDE.md) for full instructions on building a native `.apk` using Capacitor and Android Studio.
+## 🛠️ Tech Stack & Development
+
+- **Framework**: React 19 + TypeScript + Vite 8
+- **Styling**: Tailwind CSS v4 + Liquid Glass CSS variables
+- **Icons**: Lucide React
+- **State Management**: Zustand with persistent local storage & Supabase RLS sync
+- **Mobile Packaging**: Capacitor 8 (`@capacitor/core`, `@capacitor/cli`) + `vite-plugin-pwa`
 
 ---
 
-## 📄 License
-Distributed under the Apache 2.0 License. See `LICENSE` for more information.
+### Local Development Commands
+
+```bash
+# Install dependencies
+npm install
+
+# Run Vite dev server on port 3000
+npm run dev
+
+# Build for production
+npm run build
+
+# Open Android Studio via Capacitor
+npm run mobile:android
+```
+
+---
+*© 2026 VIKTRY • Engineered for Vijayakumar.*

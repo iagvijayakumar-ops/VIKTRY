@@ -13,7 +13,20 @@ import {
 import { PWAInstallButton } from './PWAInstallButton';
 import { ViktryLogo } from './ViktryLogo';
 
-export const Navbar: React.FC = () => {
+interface NavbarProps {
+  forceMobileLayout?: boolean;
+}
+
+export const NAV_ITEMS: { id: NavTab; label: string; icon: React.ReactNode }[] = [
+  { id: 'dashboard', label: 'Home', icon: <LayoutDashboard className="w-4 h-4" /> },
+  { id: 'workout', label: 'Workout', icon: <Dumbbell className="w-4 h-4" /> },
+  { id: 'library', label: 'Library', icon: <BookOpen className="w-4 h-4" /> },
+  { id: 'progress', label: 'Progress', icon: <TrendingUp className="w-4 h-4" /> },
+  { id: 'guide', label: 'Guide', icon: <HelpCircle className="w-4 h-4" /> },
+  { id: 'profile', label: 'Profile', icon: <User className="w-4 h-4" /> }
+];
+
+export const Navbar: React.FC<NavbarProps> = ({ forceMobileLayout = false }) => {
   const {
     activeTab,
     setActiveTab,
@@ -34,66 +47,71 @@ export const Navbar: React.FC = () => {
     return () => clearInterval(interval);
   }, [restTimer.isActive, tickRestTimer]);
 
-  const navItems: { id: NavTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'dashboard', label: 'Home', icon: <LayoutDashboard className="w-4 h-4" /> },
-    { id: 'workout', label: 'Workout', icon: <Dumbbell className="w-4 h-4" /> },
-    { id: 'library', label: 'Library', icon: <BookOpen className="w-4 h-4" /> },
-    { id: 'progress', label: 'Progress', icon: <TrendingUp className="w-4 h-4" /> },
-    { id: 'guide', label: 'How to Use', icon: <HelpCircle className="w-4 h-4" /> },
-    { id: 'profile', label: 'Profile', icon: <User className="w-4 h-4" /> }
-  ];
+  const handleTabSelect = (id: NavTab) => {
+    if (typeof navigator !== 'undefined' && navigator.vibrate) {
+      navigator.vibrate(10);
+    }
+    setActiveTab(id);
+  };
 
   return (
     <>
-      {/* Desktop Top Bar Contract (3 zones separated by gap-8) */}
-      <header className="sticky top-0 z-40 hidden md:flex items-center justify-between gap-8 px-8 py-3.5 bg-black/80 backdrop-blur-xl border-b border-white/10">
-        {/* Zone 1: Brand Wordmark */}
-        <button
-          type="button"
-          onClick={() => setActiveTab('dashboard')}
-          className="cursor-pointer shrink-0 text-left"
-        >
-          <ViktryLogo size="md" />
-        </button>
-
-        {/* Zone 2: Clean Single-Line Nav Links */}
-        <nav className="flex items-center gap-6">
-          {navItems.map((item) => {
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.id)}
-                className={`min-h-[40px] flex items-center gap-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 border-b-2 py-1 ${
-                  isActive
-                    ? 'text-white border-[#C6FF00]'
-                    : 'text-slate-400 border-transparent hover:text-white'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Zone 3: 1 Primary Action */}
-        <div className="flex items-center gap-3 shrink-0">
+      {/* Desktop Top Bar Contract (only shown when not in Mobile App Shell mode) */}
+      {!forceMobileLayout && (
+        <header className="sticky top-0 z-40 hidden md:flex items-center justify-between gap-8 px-8 py-3.5 bg-black/80 backdrop-blur-xl border-b border-white/10">
+          {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
-            onClick={() => setActiveTab('workout')}
-            className="min-h-[40px] px-4 py-2 rounded-xl bg-[#C6FF00] text-black text-xs font-extrabold whitespace-nowrap shrink-0 hover:opacity-90 transition"
+            onClick={() => handleTabSelect('dashboard')}
+            className="cursor-pointer shrink-0 text-left"
           >
-            Start Workout
+            <ViktryLogo size="md" />
           </button>
-        </div>
-      </header>
+
+          {/* Zone 2: Clean Single-Line Nav Links */}
+          <nav className="flex items-center gap-6">
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleTabSelect(item.id)}
+                  className={`min-h-[40px] flex items-center gap-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 border-b-2 py-1 ${
+                    isActive
+                      ? 'text-white border-[#C6FF00]'
+                      : 'text-slate-400 border-transparent hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Zone 3: Primary Action */}
+          <div className="flex items-center gap-3 shrink-0">
+            <PWAInstallButton />
+            <button
+              type="button"
+              onClick={() => handleTabSelect('workout')}
+              className="min-h-[40px] px-4 py-2 rounded-xl bg-[#C6FF00] text-black text-xs font-extrabold whitespace-nowrap shrink-0 hover:opacity-90 transition"
+            >
+              Start Workout
+            </button>
+          </div>
+        </header>
+      )}
 
       {/* Mobile Compact Sticky Top App Bar (52px height — <=15% total sticky cap) */}
-      <header className="sticky top-0 z-40 flex md:hidden items-center justify-between px-4 h-13 bg-black/85 backdrop-blur-xl border-b border-white/10">
+      <header
+        className={`sticky top-0 z-40 ${
+          forceMobileLayout ? 'flex' : 'flex md:hidden'
+        } items-center justify-between px-4 h-13 bg-black/85 backdrop-blur-xl border-b border-white/10 shrink-0`}
+      >
         <button
           type="button"
-          onClick={() => setActiveTab('dashboard')}
+          onClick={() => handleTabSelect('dashboard')}
           className="flex items-center gap-2 min-h-[44px]"
         >
           <ViktryLogo size="sm" />
@@ -103,25 +121,25 @@ export const Navbar: React.FC = () => {
           <PWAInstallButton />
           <button
             type="button"
-            onClick={() => setActiveTab('guide')}
-            className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition whitespace-nowrap ${
+            onClick={() => handleTabSelect('guide')}
+            className={`min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-bold border transition whitespace-nowrap ${
               activeTab === 'guide'
                 ? 'bg-[#C6FF00] text-black border-[#C6FF00]'
                 : 'bg-white/5 text-slate-300 border-white/10'
             }`}
           >
-            How to Use
+            Guide
           </button>
         </div>
       </header>
 
       {/* Persistent Dynamic Island Pill (Active Session or Rest Timer with -15s / +30s / Skip) */}
       {(activeWorkout || activeCardio || restTimer.isActive) && (
-        <div className="fixed top-14 md:top-16 left-1/2 -translate-x-1/2 z-50 flex flex-wrap items-center justify-center gap-3 rounded-2xl glass-panel px-4 py-2 shadow-2xl border border-[#C6FF00]/40 max-w-[95vw]">
+        <div className="sticky top-14 z-50 mx-auto my-1.5 flex flex-wrap items-center justify-center gap-3 rounded-2xl glass-panel px-4 py-2 shadow-2xl border border-[#C6FF00]/40 max-w-[92%]">
           {activeWorkout && (
             <button
               type="button"
-              onClick={() => setActiveTab('workout')}
+              onClick={() => handleTabSelect('workout')}
               className="flex items-center gap-2 text-xs font-bold text-white whitespace-nowrap"
             >
               <span className="text-[#C6FF00]">●</span>
@@ -132,7 +150,7 @@ export const Navbar: React.FC = () => {
           {activeCardio && (
             <button
               type="button"
-              onClick={() => setActiveTab('workout')}
+              onClick={() => handleTabSelect('workout')}
               className="flex items-center gap-2 text-xs font-bold text-[#00E5FF] whitespace-nowrap"
             >
               <span>Cardio: {activeCardio.modality}</span>
@@ -172,28 +190,46 @@ export const Navbar: React.FC = () => {
           )}
         </div>
       )}
-
-      {/* Mobile Fixed Bottom Thumb-Zone Navigation Bar (64px height, 44x44px hitboxes) */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 grid md:hidden grid-cols-6 items-center h-16 px-1 bg-black/92 backdrop-blur-xl border-t border-white/15">
-        {navItems.map((item) => {
-          const isActive = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setActiveTab(item.id)}
-              className={`min-h-[48px] flex flex-col items-center justify-center gap-1 rounded-xl transition-colors ${
-                isActive ? 'text-[#C6FF00]' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              {item.icon}
-              <span className="text-[10px] font-semibold tracking-tight whitespace-nowrap">
-                {item.label}
-              </span>
-            </button>
-          );
-        })}
-      </nav>
     </>
+  );
+};
+
+export const MobileBottomNav: React.FC<NavbarProps> = ({ forceMobileLayout = false }) => {
+  const { activeTab, setActiveTab } = useFormaStore();
+
+  const handleTabSelect = (id: NavTab) => {
+    if (typeof navigator !== 'undefined' && navigator.vibrate) {
+      navigator.vibrate(10);
+    }
+    setActiveTab(id);
+  };
+
+  return (
+    <nav
+      className={`${
+        forceMobileLayout
+          ? 'sticky bottom-0 left-0 right-0 grid'
+          : 'fixed bottom-0 left-0 right-0 grid md:hidden'
+      } z-40 grid-cols-6 items-center h-16 px-1 bg-black/95 backdrop-blur-xl border-t border-white/15 shrink-0`}
+    >
+      {NAV_ITEMS.map((item) => {
+        const isActive = activeTab === item.id;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => handleTabSelect(item.id)}
+            className={`min-h-[48px] flex flex-col items-center justify-center gap-1 rounded-xl transition-colors active:scale-95 ${
+              isActive ? 'text-[#C6FF00]' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            {item.icon}
+            <span className="text-[10px] font-semibold tracking-tight whitespace-nowrap">
+              {item.label}
+            </span>
+          </button>
+        );
+      })}
+    </nav>
   );
 };
