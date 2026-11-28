@@ -16,6 +16,8 @@ export type Equipment =
   | 'Dumbbell' 
   | 'Cable' 
   | 'Machine' 
+  | 'Smith Machine'
+  | 'Pull-Up Bar'
   | 'Bodyweight' 
   | 'EZ-Bar' 
   | 'Other';
@@ -34,6 +36,8 @@ export interface Exercise {
   defaultReps: string;
   recommendedRestSeconds: number;
   mediaUrl?: string;
+  localGif?: string;
+  cdnFallback?: string;
   svgIconName?: string;
 }
 
@@ -53,7 +57,7 @@ export interface WorkoutDay {
   exercises: ProgramExercise[];
 }
 
-export type SetType = 'W' | 'N' | 'D' | 'F'; // Warmup, Normal, Drop, Failure
+export type SetType = 'W' | 'N' | 'D' | 'F' | 'RP'; // Warmup, Normal, Drop, Failure, Rest-Pause
 
 export interface WorkoutSetLog {
   id: string;
@@ -93,6 +97,9 @@ export interface WorkoutSession {
   exercises: WorkoutExerciseLog[];
   isCompleted: boolean;
   notes?: string;
+  pumpRating?: 'Low' | 'Good' | 'Insane';
+  jointComfort?: 'Great' | 'Tight' | 'Pain';
+  isDeloadSession?: boolean;
 }
 
 export type CardioModality = 
@@ -127,6 +134,14 @@ export interface BodyMetric {
   notes?: string;
 }
 
+export interface ProgressPhoto {
+  id: string;
+  date: string; // YYYY-MM-DD
+  weightKg: number;
+  imageUrl: string;
+  note?: string;
+}
+
 export interface PersonalRecord {
   exerciseId: string;
   exerciseName: string;
@@ -144,6 +159,7 @@ export interface UserProfile {
   age: number;
   heightCm: number;
   startingWeightKg: number;
+  goalWeightKg?: number;
   fitnessLevel: 'Beginner' | 'Intermediate' | 'Advanced';
   primaryGoal: 'Hypertrophy' | 'Strength' | 'Fat Loss' | 'Endurance' | 'General Fitness';
   unitSystem: 'kg' | 'lbs';

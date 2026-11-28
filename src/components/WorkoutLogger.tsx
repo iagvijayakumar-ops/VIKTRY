@@ -1,15 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { SetType } from '../types/forma';
+import { SetType, CardioModality, MuscleGroup } from '../types/forma';
 import { useFormaStore } from '../store/formaStore';
 import { 
   Dumbbell, 
   Play, 
-  Pause, 
   Check, 
   Plus, 
   Trash2, 
-  Clock, 
-  Flame, 
   Calculator, 
   Award, 
   Activity, 
@@ -17,13 +14,17 @@ import {
   Share2,
   Lock,
   Pin,
-  Zap,
   TrendingUp,
-  Download
+  Download,
+  ChevronDown,
+  ChevronUp,
+  Link2,
+  ShieldAlert,
+  ArrowLeftRight
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { CardioModality } from '../types/forma';
-import { ExerciseDemoPlayer } from './ExerciseDemoPlayer';
+import { ExerciseGifCard } from './ExerciseGifCard';
+import { MuscleMap } from './MuscleMap';
 import { toPng } from 'html-to-image';
 
 const MOTIVATIONAL_QUOTES = [
@@ -45,6 +46,7 @@ export const WorkoutLogger: React.FC = () => {
     updateSetLog, 
     addSetToExercise, 
     removeSetFromExercise, 
+    toggleSupersetOnExercise,
     finishActiveWorkout, 
     cancelActiveWorkout,
     startCardio,
@@ -54,20 +56,28 @@ export const WorkoutLogger: React.FC = () => {
     startRestTimer,
     exerciseSetupPins,
     saveSetupPin,
-    workoutSessions
+    workoutSessions,
+    isDeloadWeek,
+    toggleDeloadWeek,
+    swapWorkoutDays,
+    saveSessionFeedback
   } = useFormaStore();
 
   const [activeMode, setActiveMode] = useState<'lift' | 'cardio'>('lift');
+  const [expandedDay, setExpandedDay] = useState<string | null>('Tuesday');
+  const [swapSourceDay, setSwapSourceDay] = useState<string | null>(null);
   const [liftElapsed, setLiftElapsed] = useState(0);
   const [showPlateCalc, setShowPlateCalc] = useState(false);
   const [plateTargetWeight, setPlateTargetWeight] = useState(100);
   const [completedSummary, setCompletedSummary] = useState<any>(null);
+  const [pumpRating, setPumpRating] = useState<'Low' | 'Good' | 'Insane'>('Good');
+  const [jointComfort, setJointComfort] = useState<'Great' | 'Tight' | 'Pain'>('Great');
   const [wakeLockActive, setWakeLockActive] = useState(false);
   const [demoModalExerciseId, setDemoModalExerciseId] = useState<string | null>(null);
   const [setupPinInput, setSetupPinInput] = useState('');
   const [editingSetupPinId, setEditingSetupPinId] = useState<string | null>(null);
-  const [currentQuote, setCurrentQuote] = useState(MOTIVATIONAL_QUOTES[0]);
   const [prToast, setPrToast] = useState<string | null>(null);
+  const [supersetToast, setSupersetToast] = useState<string | null>(null);
 
   const summaryCardRef = useRef<HTMLDivElement>(null);
   const flexCardRef = useRef<HTMLDivElement>(null);
@@ -81,8 +91,8 @@ export const WorkoutLogger: React.FC = () => {
         try {
           wakeLock = await (navigator as any).wakeLock.request('screen');
           setWakeLockActive(true);
-        } catch (err) {
-          console.log('Wake lock error:', err);
+        } catch {
+          // ignore in unsupported frames
         }
       }
     };
@@ -104,22 +114,42 @@ export const WorkoutLogger: React.FC = () => {
     return () => clearInterval(interval);
   }, [activeWorkout]);
 
+  // Helper to compute Primary & Secondary muscles dynamically from a workout day's exercises
+  const getDayMuscles = (dayExercises: { exerciseId: string }[]) => {
+    const primarySet = new Set<string>();
+    const secondarySet = new Set<string>();
+    dayExercises.forEach((item) => {
+      const meta = exercises.find((e) => e.id === item.exerciseId);
+      if (meta) {
+        primarySet.add(meta.muscleGroup);
+        (meta.secondaryMuscles || []).forEach((s) => secondarySet.add(s));
+      }
+    });
+    return {
+      primaries: Array.from(primarySet),
+      secondaries: Array.from(secondarySet).filter((s) => !primarySet.has(s))
+    };
+  };
+
   const handleLaunchLift = (dayOfWeek: string) => {
     const dayData = workoutDays.find((d) => d.dayOfWeek === dayOfWeek);
     if (!dayData) return;
+
+    const baseWeight = isDeloadWeek ? 55 : 70; // -20% target weight in Deload Mode
     const exerciseLogs = dayData.exercises.map((item, idx) => {
       const meta = exercises.find((e) => e.id === item.exerciseId);
+      const targetSetCount = isDeloadWeek ? Math.max(2, item.sets - 1) : item.sets;
       return {
         id: `el-${Date.now()}-${idx}`,
         exerciseId: item.exerciseId,
         exerciseName: meta ? meta.name : 'Exercise',
-        muscleGroup: meta ? meta.muscleGroup : 'Chest',
+        muscleGroup: meta ? meta.muscleGroup : ('Chest' as MuscleGroup),
         skipped: false,
-        sets: Array.from({ length: item.sets }).map((_, sIdx) => ({
+        sets: Array.from({ length: targetSetCount }).map((_, sIdx) => ({
           id: `set-${Date.now()}-${idx}-${sIdx}`,
           setNumber: sIdx + 1,
           type: (sIdx === 0 ? 'W' : 'N') as SetType,
-          weight: 70,
+          weight: baseWeight,
           reps: 10,
           completed: false,
           previousWeight: 67.5,
@@ -132,25 +162,11 @@ export const WorkoutLogger: React.FC = () => {
   };
 
   const handleFinishLift = () => {
-    const session = finishActiveWorkout();
+    const session = finishActiveWorkout({ pumpRating, jointComfort });
     if (session) {
       if ('vibrate' in navigator) navigator.vibrate([50, 100, 50]);
       confetti({ particleCount: 150, spread: 100, origin: { y: 0.6 } });
       setCompletedSummary(session);
-    }
-  };
-
-  const handleExportSummaryImage = async () => {
-    if (summaryCardRef.current) {
-      try {
-        const dataUrl = await toPng(summaryCardRef.current, { cacheBust: true });
-        const link = document.createElement('a');
-        link.download = `forma-workout-summary-${new Date().toISOString().split('T')[0]}.png`;
-        link.href = dataUrl;
-        link.click();
-      } catch (err) {
-        console.error('Failed to export summary image', err);
-      }
     }
   };
 
@@ -202,6 +218,46 @@ export const WorkoutLogger: React.FC = () => {
     updateActiveWorkout({ exercises: updated });
   };
 
+  // Superset Auto-Jump handler when checking off a set
+  const handleToggleSetComplete = (exLogId: string, setId: string, setNumber: number, currentCompleted: boolean, weight: number, reps: number, exerciseName: string) => {
+    const nextState = !currentCompleted;
+    updateSetLog(exLogId, setId, { completed: nextState });
+
+    if (nextState && activeWorkout) {
+      if ('vibrate' in navigator) navigator.vibrate(25);
+
+      const exIdx = activeWorkout.exercises.findIndex((e) => e.id === exLogId);
+      const currentEx = activeWorkout.exercises[exIdx];
+
+      // Check if part of a Superset
+      if (currentEx?.supersetGroupId) {
+        const groupExercises = activeWorkout.exercises.filter((e) => e.supersetGroupId === currentEx.supersetGroupId);
+        const isFirstInSuperset = groupExercises[0]?.id === currentEx.id;
+        const partnerEx = groupExercises.find((e) => e.id !== currentEx.id);
+
+        if (isFirstInSuperset && partnerEx) {
+          // Auto-jump to partner exercise without triggering main rest timer yet!
+          const partnerEl = document.getElementById(`exercise-card-${partnerEx.id}`);
+          if (partnerEl) {
+            partnerEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          setSupersetToast(`Superset Auto-Jump → ${partnerEx.exerciseName} (Set #${setNumber})`);
+          setTimeout(() => setSupersetToast(null), 3200);
+        } else {
+          // Completed second exercise in superset — trigger main Rest Timer!
+          startRestTimer(90, `${currentEx.exerciseName} Superset`);
+        }
+      } else {
+        startRestTimer(90, exerciseName);
+      }
+
+      if (weight >= 80) {
+        setPrToast(`NEW PR UNLOCKED: ${weight} kg × ${reps} reps!`);
+        setTimeout(() => setPrToast(null), 4000);
+      }
+    }
+  };
+
   if (completedSummary) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-12 space-y-6">
@@ -233,6 +289,53 @@ export const WorkoutLogger: React.FC = () => {
             </div>
           </div>
 
+          {/* RP Hypertrophy Style 2-Tap Post-Workout Muscle Check-In */}
+          <div className="p-5 rounded-2xl bg-white/5 border border-white/10 text-left space-y-4">
+            <p className="text-xs font-black uppercase tracking-wider text-[#C6FF00]">
+              Post-Workout Muscle Feedback (Included in AI Coach Export)
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="text-xs text-slate-400 block mb-1.5">Muscle Pump</label>
+                <div className="flex gap-1.5">
+                  {(['Low', 'Good', 'Insane'] as const).map((p) => (
+                    <button
+                      key={p}
+                      onClick={() => {
+                        setPumpRating(p);
+                        saveSessionFeedback(completedSummary.id, p, jointComfort);
+                      }}
+                      className={`flex-1 py-2 rounded-xl text-xs font-bold transition ${
+                        pumpRating === p ? 'bg-[#C6FF00] text-black' : 'bg-white/5 text-slate-300'
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <label className="text-xs text-slate-400 block mb-1.5">Joint Comfort</label>
+                <div className="flex gap-1.5">
+                  {(['Great', 'Tight', 'Pain'] as const).map((j) => (
+                    <button
+                      key={j}
+                      onClick={() => {
+                        setJointComfort(j);
+                        saveSessionFeedback(completedSummary.id, pumpRating, j);
+                      }}
+                      className={`flex-1 py-2 rounded-xl text-xs font-bold transition ${
+                        jointComfort === j ? 'bg-[#00E5FF] text-black' : 'bg-white/5 text-slate-300'
+                      }`}
+                    >
+                      {j}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div className="flex gap-4 pt-2">
             <button
               onClick={() => setShowFlexCardModal(true)}
@@ -250,7 +353,7 @@ export const WorkoutLogger: React.FC = () => {
           </div>
         </div>
 
-        {/* Viral 9:16 Flex Card Modal / Generator */}
+        {/* Viral 9:16 Flex Card Modal */}
         {showFlexCardModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
             <div className="w-full max-w-sm rounded-3xl glass-panel p-6 space-y-6 border border-[#C6FF00]/40 text-center relative">
@@ -260,7 +363,7 @@ export const WorkoutLogger: React.FC = () => {
                 <div>
                   <span className="text-[10px] font-black uppercase tracking-widest text-[#C6FF00]">FORMA ATHLETIC OS</span>
                   <h3 className="text-2xl font-black text-white mt-1">{completedSummary.splitTitle}</h3>
-                  <p className="text-[11px] text-slate-400">{completedSummary.date}</p>
+                  <p className="text-[11px] text-slate-400">{completedSummary.date} · Pump: {pumpRating}</p>
                 </div>
 
                 <div className="space-y-4 my-auto">
@@ -304,6 +407,8 @@ export const WorkoutLogger: React.FC = () => {
     );
   }
 
+  const demoExerciseMeta = demoModalExerciseId ? exercises.find((e) => e.id === demoModalExerciseId) : null;
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-28 space-y-8">
       {/* PR Celebration Toast */}
@@ -311,6 +416,14 @@ export const WorkoutLogger: React.FC = () => {
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-2xl bg-[#FFB800] px-5 py-3 text-black font-black text-sm shadow-2xl animate-bounce">
           <Award className="w-5 h-5 fill-black" />
           {prToast}
+        </div>
+      )}
+
+      {/* Superset Auto-Jump Toast */}
+      {supersetToast && (
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 rounded-2xl bg-[#00E5FF] px-5 py-2.5 text-black font-black text-xs shadow-2xl">
+          <Link2 className="w-4 h-4" />
+          {supersetToast}
         </div>
       )}
 
@@ -323,7 +436,7 @@ export const WorkoutLogger: React.FC = () => {
           }`}
         >
           <Dumbbell className="w-4 h-4" />
-          Strength Workout Logger
+          Strength Plan & Logger
         </button>
         <button
           onClick={() => setActiveMode('cardio')}
@@ -340,35 +453,156 @@ export const WorkoutLogger: React.FC = () => {
         <div>
           {!activeWorkout ? (
             <div className="space-y-6">
-              <div className="glass-card p-8 rounded-3xl relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-96 h-96 bg-[#C6FF00]/10 rounded-full blur-[120px] pointer-events-none" />
-                <h2 className="text-2xl sm:text-3xl font-black text-white">Select Training Split</h2>
-                <p className="text-sm text-slate-400 mt-1">High-intensity 6-day split preloaded with professional biomechanics.</p>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
-                  {workoutDays.filter((d) => !d.isRestDay).map((d) => (
-                    <div 
-                      key={d.dayOfWeek}
-                      className="glass-card p-6 rounded-2xl border border-white/10 hover:border-[#C6FF00]/50 transition flex flex-col justify-between"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-[#C6FF00] uppercase tracking-wider">{d.dayOfWeek}</span>
-                          <span className="text-xs text-slate-400">{d.exercises.length} Exercises</span>
-                        </div>
-                        <h3 className="text-lg font-black text-white mt-2">{d.splitTitle}</h3>
-                        <p className="text-xs text-slate-400 mt-1 line-clamp-2">{d.description}</p>
-                      </div>
-
-                      <button
-                        onClick={() => handleLaunchLift(d.dayOfWeek)}
-                        className="mt-6 w-full py-3 rounded-xl bg-[#C6FF00] hover:bg-[#b0e000] font-black text-xs text-black shadow-lg shadow-[#C6FF00]/20 transition flex items-center justify-center gap-2"
-                      >
-                        <Play className="w-3.5 h-3.5 fill-black" />
-                        Start Session
-                      </button>
+              {/* Deload Week Banner when active */}
+              {isDeloadWeek && (
+                <div className="p-4 rounded-2xl bg-[#00E5FF]/15 border border-[#00E5FF]/40 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <ShieldAlert className="w-5 h-5 text-[#00E5FF] shrink-0" />
+                    <div>
+                      <p className="text-xs font-black uppercase tracking-wider text-[#00E5FF]">
+                        Deload Recovery Week Active (-20% Target Load & -1 Working Set)
+                      </p>
+                      <p className="text-xs text-slate-300">
+                        Preserving your training streak while allowing joints, tendons, and CNS to super-compensate.
+                      </p>
                     </div>
-                  ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="glass-card p-6 sm:p-8 rounded-3xl relative overflow-hidden space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-2xl sm:text-3xl font-black text-white">6-Day Workout Week Plan</h2>
+                    <p className="text-sm text-slate-400 mt-1">
+                      Expand any day to inspect live looping exercise GIFs, dynamic muscle maps, or swap training days.
+                    </p>
+                  </div>
+
+                  {/* 1-Tap Deload Week Mode Toggle */}
+                  <button
+                    onClick={toggleDeloadWeek}
+                    className={`px-4 py-2.5 rounded-2xl text-xs font-black border transition flex items-center gap-2 self-start sm:self-auto ${
+                      isDeloadWeek
+                        ? 'bg-[#00E5FF] text-black border-[#00E5FF] shadow-lg shadow-[#00E5FF]/20'
+                        : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'
+                    }`}
+                  >
+                    <ShieldAlert className="w-4 h-4" />
+                    {isDeloadWeek ? 'Deload Week: ON' : '1-Tap Deload Week'}
+                  </button>
+                </div>
+
+                {/* Week Plan Cards with Mini MuscleMap & Expandable 56x56px GIF List */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {workoutDays.filter((d) => !d.isRestDay).map((d) => {
+                    const isExpanded = expandedDay === d.dayOfWeek;
+                    const { primaries, secondaries } = getDayMuscles(d.exercises);
+                    const isSwappingThis = swapSourceDay === d.dayOfWeek;
+
+                    return (
+                      <div 
+                        key={d.dayOfWeek}
+                        className="glass-card p-6 rounded-3xl border border-white/10 hover:border-[#C6FF00]/40 transition flex flex-col justify-between space-y-5"
+                      >
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="space-y-1.5">
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-black text-[#C6FF00] uppercase tracking-wider">{d.dayOfWeek}</span>
+                              <span className="text-xs text-slate-400">· {d.exercises.length} Exercises</span>
+                              <button
+                                onClick={() => {
+                                  if (!swapSourceDay) {
+                                    setSwapSourceDay(d.dayOfWeek);
+                                  } else if (swapSourceDay === d.dayOfWeek) {
+                                    setSwapSourceDay(null);
+                                  } else {
+                                    swapWorkoutDays(swapSourceDay, d.dayOfWeek);
+                                    setSwapSourceDay(null);
+                                  }
+                                }}
+                                className={`ml-1 px-2 py-0.5 rounded-md text-[10px] font-bold flex items-center gap-1 transition ${
+                                  isSwappingThis
+                                    ? 'bg-[#FFB800] text-black'
+                                    : swapSourceDay
+                                    ? 'bg-[#00E5FF]/20 text-[#00E5FF] border border-[#00E5FF]/40'
+                                    : 'bg-white/5 text-slate-400 hover:text-white'
+                                }`}
+                              >
+                                <ArrowLeftRight className="w-3 h-3" />
+                                {isSwappingThis ? 'Cancel Swap' : swapSourceDay ? `Swap with ${swapSourceDay}` : 'Swap Day'}
+                              </button>
+                            </div>
+                            <h3 className="text-xl font-black text-white">{d.splitTitle}</h3>
+                            <p className="text-xs text-slate-400 line-clamp-2">{d.description}</p>
+                          </div>
+
+                          {/* Dynamic Front/Back Mini MuscleMap for this day */}
+                          <div className="shrink-0 bg-white/5 p-2.5 rounded-2xl border border-white/10">
+                            <MuscleMap primaryMuscle={primaries} secondaryMuscles={secondaries} size="sm" />
+                          </div>
+                        </div>
+
+                        {/* Expandable Scheduled Exercises with 56x56px Live Looping GIFs */}
+                        <div className="border-t border-white/10 pt-4">
+                          <button
+                            onClick={() => setExpandedDay(isExpanded ? null : d.dayOfWeek)}
+                            className="w-full flex items-center justify-between text-xs font-bold text-slate-300 hover:text-[#C6FF00] transition"
+                          >
+                            <span>{isExpanded ? 'Hide Scheduled Exercises & GIFs' : `Inspect ${d.exercises.length} Exercises & Animated Form GIFs`}</span>
+                            {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                          </button>
+
+                          {isExpanded && (
+                            <div className="mt-4 space-y-2.5">
+                              {d.exercises.map((exItem, idx) => {
+                                const meta = exercises.find((e) => e.id === exItem.exerciseId);
+                                const dispSets = isDeloadWeek ? Math.max(2, exItem.sets - 1) : exItem.sets;
+                                return (
+                                  <div
+                                    key={`${exItem.exerciseId}-${idx}`}
+                                    onClick={() => setDemoModalExerciseId(exItem.exerciseId)}
+                                    className="flex items-center justify-between p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 cursor-pointer transition group"
+                                  >
+                                    <div className="flex items-center gap-3">
+                                      {/* 56x56px live looping .gif thumbnail */}
+                                      <ExerciseGifCard
+                                        exerciseId={exItem.exerciseId}
+                                        customMediaUrl={meta?.localGif}
+                                        size="xs"
+                                        className="shrink-0"
+                                      />
+                                      <div>
+                                        <p className="text-xs font-bold text-white group-hover:text-[#C6FF00] transition">
+                                          {idx + 1}. {meta ? meta.name : exItem.exerciseId}
+                                        </p>
+                                        <p className="text-[11px] text-slate-400">
+                                          {meta?.muscleGroup} · {meta?.equipment}
+                                        </p>
+                                      </div>
+                                    </div>
+                                    <div className="text-right">
+                                      <span className="px-2.5 py-1 rounded-lg bg-black/40 border border-white/10 text-xs font-mono font-bold text-[#C6FF00] tabular-nums">
+                                        {dispSets} × {exItem.repRange}
+                                      </span>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+
+                        <button
+                          onClick={() => handleLaunchLift(d.dayOfWeek)}
+                          className="w-full py-3.5 rounded-2xl bg-[#C6FF00] hover:bg-[#b0e000] font-black text-xs text-black shadow-lg shadow-[#C6FF00]/20 transition flex items-center justify-center gap-2"
+                        >
+                          <Play className="w-3.5 h-3.5 fill-black" />
+                          Start {d.dayOfWeek} Session {isDeloadWeek ? '(Deload -20%)' : ''}
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -377,9 +611,14 @@ export const WorkoutLogger: React.FC = () => {
               {/* Active Session Header Bar */}
               <div className="glass-card p-6 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 flex-wrap">
                     <span className="w-3 h-3 rounded-full bg-[#C6FF00] animate-ping" />
                     <span className="text-xs font-bold uppercase tracking-widest text-[#C6FF00]">{activeWorkout.dayOfWeek} Session</span>
+                    {activeWorkout.isDeloadSession && (
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#00E5FF]/20 text-[#00E5FF] text-[10px] font-black">
+                        DELOAD WEEK (-20%)
+                      </span>
+                    )}
                     {wakeLockActive && (
                       <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#C6FF00]/20 text-[#C6FF00] text-[10px]">
                         <Lock className="w-3 h-3" /> Wake Lock Active
@@ -421,30 +660,41 @@ export const WorkoutLogger: React.FC = () => {
                 </div>
               </div>
 
-              {/* Exercise Log Cards with 72x72px Live Animated GIFs & Progressive Overload Autopilot */}
+              {/* Exercise Log Cards with 72x72px Live Animated GIFs & Superset Auto-Jump */}
               <div className="space-y-6">
                 {activeWorkout.exercises.map((exLog, exIdx) => {
                   const setupPin = exerciseSetupPins[exLog.exerciseId];
+                  const isSuperset = Boolean(exLog.supersetGroupId);
                   return (
-                    <div key={exLog.id} className="glass-card p-6 rounded-3xl space-y-4">
+                    <div
+                      key={exLog.id}
+                      id={`exercise-card-${exLog.id}`}
+                      className={`glass-card p-6 rounded-3xl space-y-4 transition ${
+                        isSuperset ? 'border-2 border-[#00E5FF]/50' : ''
+                      }`}
+                    >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-4">
                           {/* 72x72px Live Animated GIF Thumbnail */}
-                          <div 
+                          <ExerciseGifCard
+                            exerciseId={exLog.exerciseId}
+                            size="sm"
+                            showBadge={true}
                             onClick={() => setDemoModalExerciseId(exLog.exerciseId)}
-                            className="cursor-pointer shrink-0"
-                            title="Tap for Form Coach Sheet"
-                          >
-                            <ExerciseDemoPlayer exerciseId={exLog.exerciseId} size="sm" className="w-[72px] h-[72px] rounded-2xl shadow-xl border border-white/20" />
-                          </div>
+                            className="shrink-0 shadow-xl"
+                          />
 
                           <div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 flex-wrap">
                               <span className="text-xs font-bold text-[#C6FF00]">0{exIdx + 1}</span>
                               <span className="text-xs px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300">{exLog.muscleGroup}</span>
-                              {/* Progressive Overload Autopilot Target Badge */}
+                              {isSuperset && (
+                                <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#00E5FF]/20 text-[#00E5FF] text-[10px] font-black">
+                                  <Link2 className="w-3 h-3" /> SUPERSET AUTO-JUMP
+                                </span>
+                              )}
                               <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#C6FF00]/15 text-[#C6FF00] text-[10px] font-bold">
-                                <TrendingUp className="w-3 h-3" /> Target: 72.5 kg × 10
+                                <TrendingUp className="w-3 h-3" /> Target: {activeWorkout.isDeloadSession ? '57.5 kg (Deload)' : '72.5 kg × 10'}
                               </span>
                             </div>
                             <h3 className="text-xl font-bold text-white mt-1">{exLog.exerciseName}</h3>
@@ -452,6 +702,17 @@ export const WorkoutLogger: React.FC = () => {
                         </div>
 
                         <div className="flex items-center gap-2 flex-wrap">
+                          <button
+                            onClick={() => toggleSupersetOnExercise(exLog.id)}
+                            className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition ${
+                              isSuperset
+                                ? 'bg-[#00E5FF] text-black border-[#00E5FF] font-black'
+                                : 'bg-white/5 hover:bg-white/10 border-white/10 text-slate-300'
+                            }`}
+                          >
+                            <Link2 className="w-3.5 h-3.5" />
+                            {isSuperset ? 'Unlink Superset' : 'Superset'}
+                          </button>
                           <button
                             onClick={() => handleFillLastSession(exLog.id, exLog.exerciseId)}
                             className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-300 transition"
@@ -512,7 +773,7 @@ export const WorkoutLogger: React.FC = () => {
                         )}
                       </div>
 
-                      {/* Set Matrix Table with Volt Glow Sweep */}
+                      {/* Set Matrix Table with Rest-Pause (RP) & Volt Glow Sweep */}
                       <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                           <thead>
@@ -533,13 +794,14 @@ export const WorkoutLogger: React.FC = () => {
                                 <td className="py-3 px-3">
                                   <select
                                     value={setObj.type}
-                                    onChange={(e) => updateSetLog(exLog.id, setObj.id, { type: e.target.value as any })}
+                                    onChange={(e) => updateSetLog(exLog.id, setObj.id, { type: e.target.value as SetType })}
                                     className="bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-xs text-white"
                                   >
-                                    <option value="W" className="bg-[#14161C]">Warmup</option>
-                                    <option value="N" className="bg-[#14161C]">Normal</option>
-                                    <option value="D" className="bg-[#14161C]">Drop</option>
-                                    <option value="F" className="bg-[#14161C]">Failure</option>
+                                    <option value="W" className="bg-[#14161C]">W · Warm-up</option>
+                                    <option value="N" className="bg-[#14161C]">N · Normal</option>
+                                    <option value="D" className="bg-[#14161C]">D · Drop Set</option>
+                                    <option value="F" className="bg-[#14161C]">F · Failure</option>
+                                    <option value="RP" className="bg-[#14161C]">RP · Rest-Pause</option>
                                   </select>
                                 </td>
                                 <td className="py-3 px-3 text-xs text-slate-400 font-mono tabular-nums">
@@ -591,23 +853,17 @@ export const WorkoutLogger: React.FC = () => {
                                 </td>
                                 <td className="py-3 px-3 text-center">
                                   <button
-                                    onClick={() => {
-                                      const nextState = !setObj.completed;
-                                      updateSetLog(exLog.id, setObj.id, { completed: nextState });
-                                      if (nextState) {
-                                        if ('vibrate' in navigator) navigator.vibrate(25);
-                                        // Pick random motivational quote
-                                        const randomQ = MOTIVATIONAL_QUOTES[Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length)];
-                                        setCurrentQuote(randomQ);
-                                        startRestTimer(90, exLog.exerciseName);
-
-                                        // Check if PR beat
-                                        if (setObj.weight >= 80) {
-                                          setPrToast(`NEW PR UNLOCKED: ${setObj.weight} kg × ${setObj.reps} reps!`);
-                                          setTimeout(() => setPrToast(null), 4000);
-                                        }
-                                      }
-                                    }}
+                                    onClick={() =>
+                                      handleToggleSetComplete(
+                                        exLog.id,
+                                        setObj.id,
+                                        setObj.setNumber,
+                                        setObj.completed,
+                                        setObj.weight,
+                                        setObj.reps,
+                                        exLog.exerciseName
+                                      )
+                                    }
                                     className={`w-9 h-9 rounded-xl flex items-center justify-center transition mx-auto ${
                                       setObj.completed ? 'bg-[#C6FF00] text-black font-black shadow-lg shadow-[#C6FF00]/40' : 'bg-white/10 text-slate-400 hover:bg-white/20'
                                     }`}
@@ -762,27 +1018,59 @@ export const WorkoutLogger: React.FC = () => {
         </div>
       )}
 
-      {/* Form Coach Sheet Modal */}
+      {/* Full Form Coach Sheet Modal (Large Looping GIF + MuscleMap + Instructions) */}
       {demoModalExerciseId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
-          <div className="w-full max-w-lg rounded-3xl glass-panel p-6 space-y-6 border border-white/20">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl glass-panel p-6 sm:p-8 space-y-6 border border-white/20">
             <div className="flex items-center justify-between">
-              <h3 className="text-xl font-bold text-white">Form Coach Sheet</h3>
-              <button onClick={() => setDemoModalExerciseId(null)} className="text-slate-400 hover:text-white">✕</button>
+              <div>
+                <span className="text-xs font-black uppercase tracking-wider text-[#C6FF00]">
+                  {demoExerciseMeta?.muscleGroup || 'Target Muscle'} · {demoExerciseMeta?.equipment || 'Equipment'}
+                </span>
+                <h3 className="text-2xl font-black text-white mt-0.5">
+                  {demoExerciseMeta?.name || 'Form Coach Sheet'}
+                </h3>
+              </div>
+              <button onClick={() => setDemoModalExerciseId(null)} className="p-2 rounded-full bg-white/10 text-slate-300 hover:text-white">✕</button>
             </div>
 
-            <div className="flex justify-center">
-              <ExerciseDemoPlayer exerciseId={demoModalExerciseId} size="lg" className="w-full h-56 rounded-2xl" />
+            {/* Side-by-side Large Looping GIF & Primary/Secondary MuscleMap */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+              <div className="md:col-span-2">
+                <ExerciseGifCard
+                  exerciseId={demoModalExerciseId}
+                  customMediaUrl={demoExerciseMeta?.localGif}
+                  size="lg"
+                  showBadge={true}
+                />
+              </div>
+              <div className="p-4 rounded-2xl bg-white/5 border border-white/10 flex flex-col items-center">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                  Muscle Activation
+                </span>
+                <MuscleMap
+                  primaryMuscle={demoExerciseMeta?.muscleGroup || 'Chest'}
+                  secondaryMuscles={demoExerciseMeta?.secondaryMuscles || []}
+                />
+              </div>
             </div>
 
-            <div className="space-y-2 text-xs text-slate-300 bg-white/5 p-4 rounded-2xl border border-white/10">
-              <p className="text-[#C6FF00] font-bold">Punchy Form Cues:</p>
-              <p><strong>1. Setup:</strong> Retract scapula, secure stable foot/bench contact.</p>
-              <p><strong>2. Execution:</strong> Controlled 2s eccentric descent, explosive concentric drive.</p>
-              <p><strong>3. Mistake to Avoid:</strong> Avoid bouncing or losing core bracing at inflection points.</p>
+            <div className="space-y-2 text-xs text-slate-200 bg-white/5 p-5 rounded-2xl border border-white/10">
+              <p className="text-[#C6FF00] font-black uppercase tracking-wider mb-2">Step-by-Step Instructions:</p>
+              {(demoExerciseMeta?.instructions || [
+                'Retract scapula and establish stable foot contact.',
+                'Control the eccentric lowering phase for 2 full seconds.',
+                'Drive forcefully through peak concentric contraction.'
+              ]).map((step, i) => (
+                <p key={i} className="leading-relaxed">
+                  <strong className="text-[#C6FF00]">0{i + 1}.</strong> {step}
+                </p>
+              ))}
             </div>
 
-            <button onClick={() => setDemoModalExerciseId(null)} className="w-full py-3 rounded-2xl bg-[#C6FF00] font-black text-black text-xs">Got it, resume lift</button>
+            <button onClick={() => setDemoModalExerciseId(null)} className="w-full py-3.5 rounded-2xl bg-[#C6FF00] font-black text-black text-xs">
+              Got it, resume workout
+            </button>
           </div>
         </div>
       )}

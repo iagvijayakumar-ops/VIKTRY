@@ -9,7 +9,9 @@ import {
   BodyMetric, 
   WorkoutExerciseLog, 
   WorkoutSetLog,
-  CardioModality
+  CardioModality,
+  Equipment,
+  ProgressPhoto
 } from '../types/forma';
 import { 
   INITIAL_USER_PROFILE, 
@@ -19,6 +21,7 @@ import {
   INITIAL_CARDIO_SESSIONS, 
   INITIAL_WORKOUT_SESSIONS 
 } from '../data/initialData';
+import { getAllBundledExercises } from '../lib/exercise-media';
 
 export type NavTab = 'dashboard' | 'workout' | 'library' | 'progress' | 'profile';
 
@@ -44,6 +47,7 @@ interface ActiveWorkoutState {
   elapsedSeconds: number;
   exercises: WorkoutExerciseLog[];
   currentExerciseIndex: number;
+  isDeloadSession?: boolean;
 }
 
 interface ActiveCardioState {
@@ -64,6 +68,35 @@ interface RestTimerState {
   exerciseName?: string;
 }
 
+const DEFAULT_AVAILABLE_EQUIPMENT: Record<Equipment, boolean> = {
+  'Barbell': true,
+  'Dumbbell': true,
+  'Cable': true,
+  'Machine': true,
+  'Smith Machine': true,
+  'Pull-Up Bar': true,
+  'Bodyweight': true,
+  'EZ-Bar': true,
+  'Other': true
+};
+
+const INITIAL_PROGRESS_PHOTOS: ProgressPhoto[] = [
+  {
+    id: 'pp-1',
+    date: '2026-11-01',
+    weightKg: 79.2,
+    imageUrl: '/exercises/gifs/barbell-bench-press.gif',
+    note: 'Week 1 Baseline — Start of Hypertrophy Block'
+  },
+  {
+    id: 'pp-2',
+    date: '2026-11-28',
+    weightKg: 78.0,
+    imageUrl: '/exercises/gifs/dumbbell-bicep-curls.gif',
+    note: 'Week 4 Check-in — Leaner waist & upper chest fullness'
+  }
+];
+
 interface FormaState {
   // Navigation & UI
   activeTab: NavTab;
@@ -80,6 +113,19 @@ interface FormaState {
   workoutDays: WorkoutDay[];
   addCustomExercise: (exercise: Exercise) => void;
   updateWorkoutDay: (dayOfWeek: string, updates: Partial<WorkoutDay>) => void;
+  swapWorkoutDays: (dayA: string, dayB: string) => void;
+  addExerciseToWorkoutDay: (dayOfWeek: string, exerciseId: string) => void;
+
+  // Phase 5 Power-ups
+  isDeloadWeek: boolean;
+  toggleDeloadWeek: () => void;
+  availableEquipment: Record<Equipment, boolean>;
+  toggleEquipment: (eq: Equipment) => void;
+  progressPhotos: ProgressPhoto[];
+  addProgressPhoto: (photo: Omit<ProgressPhoto, 'id'>) => void;
+  deleteProgressPhoto: (id: string) => void;
+  saveSessionFeedback: (sessionId: string, pumpRating: 'Low' | 'Good' | 'Insane', jointComfort: 'Great' | 'Tight' | 'Pain') => void;
+  importWorkoutsFromCSV: (sessions: WorkoutSession[]) => void;
 
   // History & Logs
   workoutSessions: WorkoutSession[];
@@ -87,12 +133,12 @@ interface FormaState {
   bodyMetrics: BodyMetric[];
   bodyWeightLogs: BodyWeightLog[];
   dailyHabits: Record<string, DailyHabitLog>;
-  exerciseSetupPins: Record<string, string>; // exerciseId -> setupNote
+  exerciseSetupPins: Record<string, string>;
   favorites: string[];
   isPro: boolean;
   toggleIsPro: () => void;
 
-  // Actions for Phase 2
+  // Actions for Phase 2-4
   logBodyWeight: (weightKg: number, date?: string, note?: string) => void;
   deleteBodyWeightLog: (id: string) => void;
   logHabit: (date: string, updates: Partial<DailyHabitLog>) => void;
@@ -105,7 +151,8 @@ interface FormaState {
   updateSetLog: (exerciseLogId: string, setId: string, updates: Partial<WorkoutSetLog>) => void;
   addSetToExercise: (exerciseLogId: string) => void;
   removeSetFromExercise: (exerciseLogId: string, setId: string) => void;
-  finishActiveWorkout: () => WorkoutSession | null;
+  toggleSupersetOnExercise: (exerciseLogId: string) => void;
+  finishActiveWorkout: (feedback?: { pumpRating?: 'Low' | 'Good' | 'Insane'; jointComfort?: 'Great' | 'Tight' | 'Pain' }) => WorkoutSession | null;
   cancelActiveWorkout: () => void;
 
   // Active Cardio Session
@@ -142,6 +189,8 @@ const INITIAL_BODY_WEIGHT_LOGS: BodyWeightLog[] = [
   { id: 'bw-7', date: '2026-11-26', weightKg: 78.0 }
 ];
 
+const BUNDLED_EXERCISES = getAllBundledExercises(MASTER_EXERCISES);
+
 export const useFormaStore = create<FormaState>()(
   persist(
     (set, get) => ({
@@ -156,11 +205,91 @@ export const useFormaStore = create<FormaState>()(
         isOnboarded: true
       })),
 
-      exercises: MASTER_EXERCISES,
+      exercises: BUNDLED_EXERCISES,
       workoutDays: FORMA_WORKOUT_DAYS,
       addCustomExercise: (exercise) => set((state) => ({ exercises: [exercise, ...state.exercises] })),
       updateWorkoutDay: (dayOfWeek, updates) => set((state) => ({
         workoutDays: state.workoutDays.map((d) => d.dayOfWeek === dayOfWeek ? { ...d, ...updates } : d)
+      })),
+      swapWorkoutDays: (dayA, dayB) => set((state) => {
+        const idxA = state.workoutDays.findIndex((d) => d.dayOfWeek === dayA);
+        const idxB = state.workoutDays.findIndex((d) => d.dayOfWeek === dayB);
+        if (idxA === -1 || idxB === -1) return state;
+        const copy = [...state.workoutDays];
+        const aData = copy[idxA];
+        const bData = copy[idxB];
+        copy[idxA] = {
+          ...aData,
+          splitTitle: bData.splitTitle,
+          isRestDay: bData.isRestDay,
+          description: bData.description,
+          exercises: bData.exercises
+        };
+        copy[idxB] = {
+          ...bData,
+          splitTitle: aData.splitTitle,
+          isRestDay: aData.isRestDay,
+          description: aData.description,
+          exercises: aData.exercises
+        };
+        return { workoutDays: copy };
+      }),
+      addExerciseToWorkoutDay: (dayOfWeek, exerciseId) => set((state) => {
+        const updatedDays = state.workoutDays.map((d) => {
+          if (d.dayOfWeek !== dayOfWeek || d.isRestDay) return d;
+          if (d.exercises.some((e) => e.exerciseId === exerciseId)) return d;
+          return {
+            ...d,
+            exercises: [...d.exercises, { exerciseId, sets: 3, repRange: '10-12', restSeconds: 90 }]
+          };
+        });
+        // Also if there's an activeWorkout on that day, append to activeWorkout
+        let updatedActive = state.activeWorkout;
+        if (updatedActive && updatedActive.dayOfWeek === dayOfWeek) {
+          const exMeta = state.exercises.find((e) => e.id === exerciseId);
+          const newLog: WorkoutExerciseLog = {
+            id: `el-${Date.now()}`,
+            exerciseId,
+            exerciseName: exMeta ? exMeta.name : exerciseId,
+            muscleGroup: exMeta ? exMeta.muscleGroup : 'Chest',
+            skipped: false,
+            sets: [
+              { id: `s-${Date.now()}-1`, setNumber: 1, type: 'N', weight: 50, reps: 10, completed: false },
+              { id: `s-${Date.now()}-2`, setNumber: 2, type: 'N', weight: 50, reps: 10, completed: false },
+              { id: `s-${Date.now()}-3`, setNumber: 3, type: 'N', weight: 50, reps: 10, completed: false }
+            ]
+          };
+          updatedActive = {
+            ...updatedActive,
+            exercises: [...updatedActive.exercises, newLog]
+          };
+        }
+        return { workoutDays: updatedDays, activeWorkout: updatedActive };
+      }),
+
+      isDeloadWeek: false,
+      toggleDeloadWeek: () => set((state) => ({ isDeloadWeek: !state.isDeloadWeek })),
+      availableEquipment: DEFAULT_AVAILABLE_EQUIPMENT,
+      toggleEquipment: (eq) => set((state) => ({
+        availableEquipment: {
+          ...state.availableEquipment,
+          [eq]: !state.availableEquipment[eq]
+        }
+      })),
+      progressPhotos: INITIAL_PROGRESS_PHOTOS,
+      addProgressPhoto: (photo) => set((state) => ({
+        progressPhotos: [...state.progressPhotos, { ...photo, id: `pp-${Date.now()}` }].sort((a, b) => a.date.localeCompare(b.date))
+      })),
+      deleteProgressPhoto: (id) => set((state) => ({
+        progressPhotos: state.progressPhotos.filter((p) => p.id !== id)
+      })),
+      saveSessionFeedback: (sessionId, pumpRating, jointComfort) => set((state) => ({
+        workoutSessions: state.workoutSessions.map((s) =>
+          s.id === sessionId ? { ...s, pumpRating, jointComfort } : s
+        )
+      })),
+      importWorkoutsFromCSV: (sessions) => set((state) => ({
+        workoutSessions: [...sessions, ...state.workoutSessions]
       })),
 
       workoutSessions: INITIAL_WORKOUT_SESSIONS,
@@ -213,7 +342,7 @@ export const useFormaStore = create<FormaState>()(
       })),
 
       activeWorkout: null,
-      startWorkout: (dayOfWeek, splitTitle, initialExercises) => set({
+      startWorkout: (dayOfWeek, splitTitle, initialExercises) => set((state) => ({
         activeWorkout: {
           isActive: true,
           dayOfWeek,
@@ -221,9 +350,10 @@ export const useFormaStore = create<FormaState>()(
           startTime: Date.now(),
           elapsedSeconds: 0,
           exercises: initialExercises,
-          currentExerciseIndex: 0
+          currentExerciseIndex: 0,
+          isDeloadSession: state.isDeloadWeek
         }
-      }),
+      })),
       updateActiveWorkout: (updates) => set((state) => ({
         activeWorkout: state.activeWorkout ? { ...state.activeWorkout, ...updates } : null
       })),
@@ -268,7 +398,38 @@ export const useFormaStore = create<FormaState>()(
           activeWorkout: { ...state.activeWorkout, exercises: updatedExercises }
         };
       }),
-      finishActiveWorkout: () => {
+      toggleSupersetOnExercise: (exerciseLogId) => set((state) => {
+        if (!state.activeWorkout) return state;
+        const exercises = [...state.activeWorkout.exercises];
+        const idx = exercises.findIndex((e) => e.id === exerciseLogId);
+        if (idx === -1) return state;
+
+        const current = exercises[idx];
+        if (current.supersetGroupId) {
+          // Unlink superset
+          const groupId = current.supersetGroupId;
+          return {
+            activeWorkout: {
+              ...state.activeWorkout,
+              exercises: exercises.map((e) => e.supersetGroupId === groupId ? { ...e, supersetGroupId: undefined } : e)
+            }
+          };
+        } else {
+          // Link with next exercise (or previous if last)
+          const partnerIdx = idx < exercises.length - 1 ? idx + 1 : idx - 1;
+          if (partnerIdx < 0 || partnerIdx >= exercises.length) return state;
+          const groupId = `ss-${Date.now()}`;
+          exercises[idx] = { ...exercises[idx], supersetGroupId: groupId };
+          exercises[partnerIdx] = { ...exercises[partnerIdx], supersetGroupId: groupId };
+          return {
+            activeWorkout: {
+              ...state.activeWorkout,
+              exercises
+            }
+          };
+        }
+      }),
+      finishActiveWorkout: (feedback) => {
         const state = get();
         if (!state.activeWorkout) return null;
         const now = Date.now();
@@ -297,7 +458,10 @@ export const useFormaStore = create<FormaState>()(
           totalVolume: totalVol,
           completedSetsCount: completedSets,
           exercises: state.activeWorkout.exercises,
-          isCompleted: true
+          isCompleted: true,
+          isDeloadSession: state.activeWorkout.isDeloadSession,
+          pumpRating: feedback?.pumpRating || 'Good',
+          jointComfort: feedback?.jointComfort || 'Great'
         };
 
         set({
@@ -427,16 +591,27 @@ export const useFormaStore = create<FormaState>()(
       }),
 
       resetAllData: () => set({
+        exercises: BUNDLED_EXERCISES,
+        workoutDays: FORMA_WORKOUT_DAYS,
         workoutSessions: INITIAL_WORKOUT_SESSIONS,
         cardioSessions: INITIAL_CARDIO_SESSIONS,
         bodyMetrics: INITIAL_BODY_METRICS,
         bodyWeightLogs: INITIAL_BODY_WEIGHT_LOGS,
+        progressPhotos: INITIAL_PROGRESS_PHOTOS,
         activeWorkout: null,
         activeCardio: null
       })
     }),
     {
-      name: 'forma-storage-v2'
+      name: 'forma-storage-v5',
+      merge: (persistedState: any, currentState) => {
+        return {
+          ...currentState,
+          ...(persistedState || {}),
+          // Always ensure all 139 bundled exercises from exercise-gifs.json are present
+          exercises: getAllBundledExercises(persistedState?.exercises || MASTER_EXERCISES)
+        };
+      }
     }
   )
 );

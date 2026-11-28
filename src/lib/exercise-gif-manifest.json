@@ -1,0 +1,187 @@
+{
+  "barbell-bench-press": {
+    "localPath": "/exercises/gifs/barbell-bench-press.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.044Z"
+  },
+  "incline-dumbbell-press": {
+    "localPath": "/exercises/gifs/incline-dumbbell-press.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.045Z"
+  },
+  "pec-deck-fly": {
+    "localPath": "/exercises/gifs/pec-deck-fly.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.045Z"
+  },
+  "cable-triceps-pushdown": {
+    "localPath": "/exercises/gifs/cable-triceps-pushdown.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.045Z"
+  },
+  "overhead-triceps-extension": {
+    "localPath": "/exercises/gifs/overhead-triceps-extension.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.045Z"
+  },
+  "cable-crunch": {
+    "localPath": "/exercises/gifs/cable-crunch.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.045Z"
+  },
+  "hanging-knee-raises": {
+    "localPath": "/exercises/gifs/hanging-knee-raises.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.045Z"
+  },
+  "lat-pulldown": {
+    "localPath": "/exercises/gifs/lat-pulldown.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.046Z"
+  },
+  "seated-cable-row": {
+    "localPath": "/exercises/gifs/seated-cable-row.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.046Z"
+  },
+  "chest-supported-row": {
+    "localPath": "/exercises/gifs/chest-supported-row.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.046Z"
+  },
+  "face-pulls": {
+    "localPath": "/exercises/gifs/face-pulls.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.046Z"
+  },
+  "dumbbell-bicep-curls": {
+    "localPath": "/exercises/gifs/dumbbell-bicep-curls.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.046Z"
+  },
+  "hammer-curls": {
+    "localPath": "/exercises/gifs/hammer-curls.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.046Z"
+  },
+  "barbell-squat": {
+    "localPath": "/exercises/gifs/barbell-squat.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.046Z"
+  },
+  "leg-press": {
+    "localPath": "/exercises/gifs/leg-press.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.046Z"
+  },
+  "romanian-deadlift": {
+    "localPath": "/exercises/gifs/romanian-deadlift.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.046Z"
+  },
+  "leg-extension": {
+    "localPath": "/exercises/gifs/leg-extension.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.046Z"
+  },
+  "leg-curl": {
+    "localPath": "/exercises/gifs/leg-curl.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.046Z"
+  },
+  "standing-calf-raises": {
+    "localPath": "/exercises/gifs/standing-calf-raises.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.046Z"
+  },
+  "plank": {
+    "localPath": "/exercises/gifs/plank.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.046Z"
+  },
+  "machine-chest-press": {
+    "localPath": "/exercises/gifs/machine-chest-press.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.046Z"
+  },
+  "cable-chest-fly": {
+    "localPath": "/exercises/gifs/cable-chest-fly.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.046Z"
+  },
+  "seated-shoulder-press": {
+    "localPath": "/exercises/gifs/seated-shoulder-press.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.046Z"
+  },
+  "dumbbell-lateral-raises": {
+    "localPath": "/exercises/gifs/dumbbell-lateral-raises.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.046Z"
+  },
+  "reverse-pec-deck": {
+    "localPath": "/exercises/gifs/reverse-pec-deck.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.046Z"
+  },
+  "assisted-pull-ups": {
+    "localPath": "/exercises/gifs/assisted-pull-ups.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.046Z"
+  },
+  "one-arm-dumbbell-row": {
+    "localPath": "/exercises/gifs/one-arm-dumbbell-row.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.047Z"
+  },
+  "straight-arm-pulldown": {
+    "localPath": "/exercises/gifs/straight-arm-pulldown.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.047Z"
+  },
+  "ez-bar-bicep-curl": {
+    "localPath": "/exercises/gifs/ez-bar-bicep-curl.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.047Z"
+  },
+  "incline-dumbbell-curl": {
+    "localPath": "/exercises/gifs/incline-dumbbell-curl.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.047Z"
+  },
+  "rope-triceps-pushdown": {
+    "localPath": "/exercises/gifs/rope-triceps-pushdown.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.047Z"
+  },
+  "overhead-cable-extension": {
+    "localPath": "/exercises/gifs/overhead-cable-extension.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.047Z"
+  },
+  "hack-squat": {
+    "localPath": "/exercises/gifs/hack-squat.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.047Z"
+  },
+  "bulgarian-split-squat": {
+    "localPath": "/exercises/gifs/bulgarian-split-squat.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.047Z"
+  },
+  "seated-leg-curl": {
+    "localPath": "/exercises/gifs/seated-leg-curl.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.047Z"
+  },
+  "hip-thrust": {
+    "localPath": "/exercises/gifs/hip-thrust.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.047Z"
+  },
+  "reverse-crunches": {
+    "localPath": "/exercises/gifs/reverse-crunches.gif",
+    "fallbackUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop",
+    "updatedAt": "2026-11-28T16:18:35.047Z"
+  }
+}
