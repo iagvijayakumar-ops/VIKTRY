@@ -89,6 +89,14 @@ export const ProgressAnalytics: React.FC = () => {
 
   // Compute Weekly Muscle Volume Landmarks dynamically from logged working sets (excluding Warm-up 'W' sets)
   const muscleSetsCount = useMemo(() => {
+    if (workoutSessions.length === 0) {
+      const empty: Record<string, number> = {};
+      TRACKED_MUSCLES.forEach((m) => {
+        empty[m] = 0;
+      });
+      return empty;
+    }
+
     const baseline: Record<string, number> = {
       Chest: 12,
       Back: 14,
@@ -230,7 +238,7 @@ export const ProgressAnalytics: React.FC = () => {
       <div className="glass-card p-6 sm:p-8 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
-            VIKTRY Performance Analytics & Landmarks
+            VIJTRY Performance Analytics &amp; Landmarks
           </h1>
           <p className="text-sm text-slate-400 mt-1">
             Weekly volume landmarks, body weight moving averages, circumference measurements, and before/after physique comparison.
@@ -407,31 +415,32 @@ export const ProgressAnalytics: React.FC = () => {
         <div className="h-72 w-full pt-4">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={weightDataWithMA}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-              <XAxis dataKey="date" stroke="#9BA3B4" fontSize={12} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" />
+              <XAxis dataKey="date" stroke="var(--text-secondary)" fontSize={12} />
               <YAxis
-                stroke="#9BA3B4"
+                stroke="var(--text-secondary)"
                 fontSize={12}
                 domain={['dataMin - 1', 'dataMax + 1']}
                 unit=" kg"
               />
               <Tooltip
                 contentStyle={{
-                  background: '#14161C',
-                  border: '1px solid rgba(255,255,255,0.1)',
-                  borderRadius: '12px'
+                  background: 'var(--bg-elevated)',
+                  border: '1px solid var(--border-color)',
+                  borderRadius: 'var(--radius-control)',
+                  color: 'var(--text-primary)'
                 }}
-                labelStyle={{ color: '#F7E7D9' }}
+                labelStyle={{ color: 'var(--text-primary)' }}
               />
               <Line
                 type="monotone"
                 dataKey="movingAvg"
                 name="7-Day Moving Avg"
-                stroke="#00E5FF"
+                stroke="var(--accent-secondary)"
                 strokeWidth={3}
                 dot={false}
               />
-              <Scatter dataKey="weight" name="Daily Weigh-In" fill="#C6FF00" />
+              <Scatter dataKey="weight" name="Daily Weigh-In" fill="var(--accent-primary)" />
             </ComposedChart>
           </ResponsiveContainer>
         </div>
@@ -641,35 +650,36 @@ export const ProgressAnalytics: React.FC = () => {
             <div className="lg:col-span-6 h-56">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={bodyMeasurements}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                  <XAxis dataKey="date" stroke="#9BA3B4" fontSize={11} />
-                  <YAxis stroke="#9BA3B4" fontSize={11} unit=" cm" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" />
+                  <XAxis dataKey="date" stroke="var(--text-secondary)" fontSize={11} />
+                  <YAxis stroke="var(--text-secondary)" fontSize={11} unit=" cm" />
                   <Tooltip
                     contentStyle={{
-                      background: '#14161C',
-                      border: '1px solid rgba(255,255,255,0.1)',
-                      borderRadius: '12px'
+                      background: 'var(--bg-elevated)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: 'var(--radius-control)',
+                      color: 'var(--text-primary)'
                     }}
                   />
                   <Line
                     type="monotone"
                     dataKey="chestCm"
                     name="Chest (cm)"
-                    stroke="#C6FF00"
+                    stroke="var(--accent-primary)"
                     strokeWidth={2.5}
                   />
                   <Line
                     type="monotone"
                     dataKey="waistCm"
                     name="Waist (cm)"
-                    stroke="#00E5FF"
+                    stroke="var(--accent-secondary)"
                     strokeWidth={2.5}
                   />
                   <Line
                     type="monotone"
                     dataKey="rightArmCm"
                     name="Right Arm (cm)"
-                    stroke="#FFB800"
+                    stroke="var(--accent-pr)"
                     strokeWidth={2}
                   />
                 </LineChart>
@@ -967,23 +977,24 @@ export const ProgressAnalytics: React.FC = () => {
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={strengthData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                <XAxis dataKey="date" stroke="#9BA3B4" fontSize={11} />
-                <YAxis stroke="#9BA3B4" fontSize={11} unit=" kg" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" />
+                <XAxis dataKey="date" stroke="var(--text-secondary)" fontSize={11} />
+                <YAxis stroke="var(--text-secondary)" fontSize={11} unit=" kg" />
                 <Tooltip
                   contentStyle={{
-                    background: '#14161C',
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    borderRadius: '12px'
+                    background: 'var(--bg-elevated)',
+                    border: '1px solid var(--border-color)',
+                    borderRadius: 'var(--radius-control)',
+                    color: 'var(--text-primary)'
                   }}
                 />
                 <Line
                   type="monotone"
                   dataKey="weight"
                   name="Top Set (kg)"
-                  stroke="#C6FF00"
+                  stroke="var(--accent-primary)"
                   strokeWidth={3}
-                  dot={{ r: 4, fill: '#C6FF00' }}
+                  dot={{ r: 4, fill: 'var(--accent-primary)' }}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -1003,17 +1014,18 @@ export const ProgressAnalytics: React.FC = () => {
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={volumeData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                <XAxis dataKey="date" stroke="#9BA3B4" fontSize={11} />
-                <YAxis stroke="#9BA3B4" fontSize={11} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" />
+                <XAxis dataKey="date" stroke="var(--text-secondary)" fontSize={11} />
+                <YAxis stroke="var(--text-secondary)" fontSize={11} />
                 <Tooltip
                   contentStyle={{
-                    background: '#14161C',
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    borderRadius: '12px'
+                    background: 'var(--bg-elevated)',
+                    border: '1px solid var(--border-color)',
+                    borderRadius: 'var(--radius-control)',
+                    color: 'var(--text-primary)'
                   }}
                 />
-                <Bar dataKey="volume" name="Volume (kg)" fill="#00E5FF" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="volume" name="Volume (kg)" fill="var(--accent-secondary)" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

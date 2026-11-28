@@ -76,23 +76,40 @@ export const PWAInstallButton: React.FC = () => {
       <button
         type="button"
         onClick={handleInstallClick}
-        className="min-h-[38px] flex items-center gap-1.5 rounded-xl bg-[#C6FF00] px-3 py-1.5 text-xs font-extrabold text-black shadow-lg hover:opacity-90 active:scale-95 transition whitespace-nowrap"
+        style={{
+          backgroundColor: 'var(--accent-primary)',
+          color: 'var(--text-on-accent)',
+          borderRadius: 'var(--radius-control)'
+        }}
+        className="min-h-[38px] flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold shadow-md hover:opacity-90 active:scale-95 transition whitespace-nowrap"
       >
         <Download className="w-3.5 h-3.5" />
-        <span>{deferredPrompt ? 'Install VIKTRY' : isIOS ? 'Install on iOS' : 'Install App'}</span>
+        <span>{deferredPrompt ? 'Install VIJTRY' : isIOS ? 'Install on iOS' : 'Install App'}</span>
       </button>
 
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-          <div className="w-full max-w-md rounded-3xl glass-panel p-6 shadow-2xl border border-white/15 text-left space-y-5 max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-md glass-panel p-6 shadow-2xl text-left space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#C6FF00]/15 border border-[#C6FF00]/40 flex items-center justify-center text-[#C6FF00]">
+                <div
+                  className="w-10 h-10 flex items-center justify-center"
+                  style={{
+                    backgroundColor: 'var(--bg-input)',
+                    color: 'var(--accent-primary)',
+                    borderRadius: 'var(--radius-control)',
+                    border: '1px solid var(--border-color)'
+                  }}
+                >
                   <Smartphone className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-extrabold text-white">Install VIKTRY Mobile App</h3>
-                  <p className="text-xs text-slate-400">100% Offline-Ready PWA & Native Android APK</p>
+                  <h3 className="text-base font-extrabold" style={{ color: 'var(--text-primary)' }}>
+                    Install VIJTRY Mobile App
+                  </h3>
+                  <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                    Own the rep. Claim the victory. • Offline PWA &amp; Android APK
+                  </p>
                 </div>
               </div>
               <button
@@ -116,12 +133,12 @@ export const PWAInstallButton: React.FC = () => {
             )}
 
             {/* Open on Phone Link */}
-            <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-4 space-y-2.5">
+            <div className="rounded-2xl bg-white/5 border border-white/10 p-4 space-y-2.5">
               <div className="text-xs font-bold uppercase tracking-wider text-[#C6FF00]">
                 1. Open Directly on Your Phone
               </div>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Copy the live VIKTRY app link below and open it in <strong>Chrome (Android)</strong> or <strong>Safari (iPhone)</strong>:
+                Copy the live VIJTRY app link below and open it in <strong>Chrome (Android)</strong> or <strong>Safari (iPhone)</strong>:
               </p>
               <div className="flex items-center gap-2">
                 <input
@@ -143,7 +160,7 @@ export const PWAInstallButton: React.FC = () => {
 
             {/* iOS & Android Home Screen Steps */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-3.5 space-y-2">
+              <div className="rounded-2xl bg-white/5 border border-white/10 p-3.5 space-y-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-white">
                   <Share className="w-3.5 h-3.5 text-[#00E5FF]" />
                   iPhone / iOS Safari
@@ -151,11 +168,11 @@ export const PWAInstallButton: React.FC = () => {
                 <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside">
                   <li>Tap <strong>Share</strong> in Safari bar</li>
                   <li>Tap <strong>Add to Home Screen</strong></li>
-                  <li>Launch <strong>VIKTRY</strong> full-screen</li>
+                  <li>Launch <strong>VIJTRY</strong> full-screen</li>
                 </ol>
               </div>
 
-              <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-3.5 space-y-2">
+              <div className="rounded-2xl bg-white/5 border border-white/10 p-3.5 space-y-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-white">
                   <PlusSquare className="w-3.5 h-3.5 text-[#C6FF00]" />
                   Android Chrome
@@ -169,7 +186,7 @@ export const PWAInstallButton: React.FC = () => {
             </div>
 
             {/* Capacitor Native Android APK Packaging */}
-            <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4 space-y-2">
+            <div className="rounded-2xl bg-white/5 border border-white/10 p-4 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-1.5 text-xs font-bold text-white">
                   <Terminal className="w-3.5 h-3.5 text-[#C6FF00]" />
@@ -188,7 +205,7 @@ export const PWAInstallButton: React.FC = () => {
                 npm run build &amp;&amp; npx cap sync android &amp;&amp; npx cap open android
               </code>
               <p className="text-[11px] text-slate-400">
-                App ID: <span className="font-mono text-slate-300">com.viktry.app</span> • All 139 exercise GIFs bundled locally for zero-signal gym floors.
+                App ID: <span className="font-mono text-slate-300">com.vijtry.app</span> • All 139 exercise GIFs bundled locally for zero-signal gym floors.
               </p>
             </div>
 
@@ -225,9 +242,9 @@ export const OfflineIndicator: React.FC = () => {
   if (isOnline) return null;
 
   return (
-    <div className="fixed bottom-20 left-4 z-50 flex items-center gap-2 rounded-2xl bg-amber-600/95 backdrop-blur-md px-4 py-2 text-xs font-semibold text-white shadow-2xl border border-amber-400/30">
+    <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-6 left-4 z-50 flex items-center gap-2 rounded-2xl bg-amber-600/95 backdrop-blur-md px-4 py-2 text-xs font-semibold text-white shadow-2xl border border-amber-400/30">
       <WifiOff className="w-4 h-4" />
-      Offline Mode — Local VIKTRY workout cache active
+      Offline Mode — Local VIJTRY workout cache active
     </div>
   );
 };

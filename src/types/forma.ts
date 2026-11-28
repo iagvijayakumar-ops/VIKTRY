@@ -23,10 +23,25 @@ export type Equipment =
   | 'Other';
 
 export type ThemePreset =
-  | 'obsidian-volt'
-  | 'liquid-obsidian'
-  | 'solar-crimson'
-  | 'amoled-stealth';
+  | 'vijtry-liquid'
+  | 'industrial'
+  | 'monochrome'
+  | 'brutalist'
+  | 'neo-brutalism'
+  | 'bauhaus'
+  | 'swiss-style'
+  | 'grid-based'
+  | 'wireframe'
+  | 'deconstructivism'
+  | 'anti-design'
+  | 'bento'
+  | 'flat-design'
+  | 'modernism'
+  | 'minimalistic'
+  | 'exaggerated-minimalism'
+  | 'japandi'
+  | 'wabi-sabi'
+  | 'scandinavian';
 
 export type EffortScale = 'RPE' | 'RIR';
 

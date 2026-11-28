@@ -147,9 +147,9 @@ export const SPLIT_TEMPLATES: Record<
   string,
   { id: string; name: string; subtitle: string; days: WorkoutDay[] }
 > = {
-  'viktry-6day': {
-    id: 'viktry-6day',
-    name: 'VIKTRY 6-Day Hypertrophy (Default)',
+  'vijtry-6day': {
+    id: 'vijtry-6day',
+    name: 'VIJTRY 6-Day Hypertrophy (Default)',
     subtitle: 'Monday Rest · Tue–Sun Chest/Tri, Back/Bi, Legs, Shoulders & Arms',
     days: FORMA_WORKOUT_DAYS
   },
@@ -300,8 +300,10 @@ interface FormaState {
   logBodyMetric: (metric: Omit<BodyMetric, 'id'>) => void;
   addHydration: (amountMl: number) => void;
 
-  // Favorites & Utility
+  // Favorites & Data Management / Safe Reset
   toggleFavorite: (exerciseId: string) => void;
+  wipeAllLoggedHistory: () => void;
+  resetWorkoutScheduleToDefault: () => void;
   resetAllData: () => void;
 }
 
@@ -322,8 +324,16 @@ export const useFormaStore = create<FormaState>()(
     (set, get) => ({
       activeTab: 'dashboard',
       setActiveTab: (tab) => set({ activeTab: tab }),
-      themePreset: 'obsidian-volt',
-      setThemePreset: (themePreset) => set({ themePreset }),
+      themePreset: 'vijtry-liquid',
+      setThemePreset: (themePreset) => {
+        try {
+          localStorage.setItem('vijtry_theme', themePreset);
+          document.documentElement.setAttribute('data-theme', themePreset);
+        } catch {
+          // ignore storage errors
+        }
+        set({ themePreset });
+      },
       effortScale: 'RPE',
       setEffortScale: (effortScale) => set({ effortScale }),
       streakShieldDates: ['2026-11-24'],
@@ -346,9 +356,10 @@ export const useFormaStore = create<FormaState>()(
 
       exercises: BUNDLED_EXERCISES,
       workoutDays: FORMA_WORKOUT_DAYS,
-      activeTemplateId: 'viktry-6day',
-      applySplitTemplate: (templateId) => set((state) => {
-        const tpl = SPLIT_TEMPLATES[templateId] || SPLIT_TEMPLATES['viktry-6day'];
+      activeTemplateId: 'vijtry-6day',
+      applySplitTemplate: (templateId) => set(() => {
+        const normalizedId = templateId === 'viktry-6day' ? 'vijtry-6day' : templateId;
+        const tpl = SPLIT_TEMPLATES[normalizedId] || SPLIT_TEMPLATES['vijtry-6day'];
         return {
           activeTemplateId: tpl.id,
           workoutDays: tpl.days.map((d) => ({ ...d, exercises: [...d.exercises] }))
@@ -462,8 +473,9 @@ export const useFormaStore = create<FormaState>()(
       exportFullBackupJSON: () => {
         const st = get();
         const payload = {
-          app: 'VIKTRY',
-          version: '6.0-ultimate',
+          app: 'VIJTRY',
+          tagline: 'Own the rep. Claim the victory.',
+          version: '7.0-final-release',
           exportedAt: new Date().toISOString(),
           profile: st.profile,
           themePreset: st.themePreset,
@@ -861,23 +873,55 @@ export const useFormaStore = create<FormaState>()(
         };
       }),
 
-      resetAllData: () => set({
-        profile: INITIAL_USER_PROFILE,
-        exercises: BUNDLED_EXERCISES,
-        workoutDays: FORMA_WORKOUT_DAYS,
-        activeTemplateId: 'viktry-6day',
-        workoutSessions: INITIAL_WORKOUT_SESSIONS,
-        cardioSessions: INITIAL_CARDIO_SESSIONS,
-        bodyMetrics: INITIAL_BODY_METRICS,
-        bodyWeightLogs: INITIAL_BODY_WEIGHT_LOGS,
-        bodyMeasurements: INITIAL_BODY_MEASUREMENTS,
-        progressPhotos: INITIAL_PROGRESS_PHOTOS,
-        activeWorkout: null,
-        activeCardio: null
-      })
+      wipeAllLoggedHistory: () => {
+        try {
+          localStorage.removeItem('viktry-storage-v6');
+        } catch {
+          // ignore
+        }
+        set({
+          workoutSessions: [],
+          cardioSessions: [],
+          bodyMetrics: [],
+          bodyWeightLogs: [],
+          bodyMeasurements: [],
+          dailyHabits: {},
+          progressPhotos: [],
+          streakShieldDates: [],
+          activeWorkout: null,
+          activeCardio: null,
+          restTimer: { isActive: false, secondsRemaining: 0, totalSeconds: 0 }
+        });
+      },
+
+      resetWorkoutScheduleToDefault: () => set({
+        activeTemplateId: 'vijtry-6day',
+        workoutDays: FORMA_WORKOUT_DAYS.map((d) => ({ ...d, exercises: [...d.exercises] }))
+      }),
+
+      resetAllData: () => {
+        try {
+          localStorage.removeItem('viktry-storage-v6');
+        } catch {
+          // ignore
+        }
+        set({
+          workoutSessions: [],
+          cardioSessions: [],
+          bodyMetrics: [],
+          bodyWeightLogs: [],
+          bodyMeasurements: [],
+          dailyHabits: {},
+          progressPhotos: [],
+          streakShieldDates: [],
+          activeWorkout: null,
+          activeCardio: null,
+          restTimer: { isActive: false, secondsRemaining: 0, totalSeconds: 0 }
+        });
+      }
     }),
     {
-      name: 'viktry-storage-v6',
+      name: 'vijtry-storage-v7',
       merge: (persistedState: any, currentState) => {
         const mergedProfile = {
           ...INITIAL_USER_PROFILE,
@@ -888,9 +932,19 @@ export const useFormaStore = create<FormaState>()(
               ? 'Vijayakumar'
               : persistedState.profile.displayName
         };
+        const rawTheme = persistedState?.themePreset;
+        const validTheme: ThemePreset =
+          rawTheme && rawTheme !== 'obsidian-volt' && rawTheme !== 'liquid-obsidian' && rawTheme !== 'solar-crimson' && rawTheme !== 'amoled-stealth'
+            ? rawTheme
+            : 'vijtry-liquid';
         return {
           ...currentState,
           ...(persistedState || {}),
+          themePreset: validTheme,
+          activeTemplateId:
+            persistedState?.activeTemplateId === 'viktry-6day'
+              ? 'vijtry-6day'
+              : persistedState?.activeTemplateId || 'vijtry-6day',
           profile: mergedProfile,
           exercises: getAllBundledExercises(persistedState?.exercises || MASTER_EXERCISES)
         };

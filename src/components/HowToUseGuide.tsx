@@ -78,12 +78,12 @@ export const HowToUseGuide: React.FC = () => {
       {/* Hero Banner */}
       <div className="glass-card p-6 sm:p-8 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2 max-w-2xl">
-          <ViktryLogo size="md" subtitle="100% Free Personal Fitness Command Center" />
+          <ViktryLogo size="md" subtitle="Own the rep. Claim the victory." />
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white pt-1">
-            How to Master VIKTRY on the Gym Floor
+            How to Master VIJTRY on the Gym Floor
           </h1>
           <p className="text-sm text-slate-300 leading-relaxed">
-            Built for mobile one-handed thumb speed. Zero paywalls, 139 offline-ready animated exercise GIFs, realistic human muscle maps, and an ultra-detailed set engine.
+            Built for mobile one-handed thumb speed. Zero paywalls, 19 architectural &amp; athletic themes, 139 offline-ready animated exercise GIFs, realistic human muscle maps, and an ultra-detailed set engine.
           </p>
         </div>
 
@@ -92,14 +92,14 @@ export const HowToUseGuide: React.FC = () => {
             onClick={() => setActiveTab('workout')}
             className="min-h-[44px] px-5 py-2.5 rounded-2xl bg-[#C6FF00] text-black font-extrabold text-xs flex items-center gap-2 shadow-lg transition hover:opacity-90"
           >
-            <Play className="w-4 h-4 fill-black" />
+            <Play className="w-4 h-4 fill-current" />
             Go to Workout Logger
           </button>
           <button
             onClick={() => setActiveTab('profile')}
             className="min-h-[44px] px-5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs border border-white/10 transition"
           >
-            Switch Liquid Glass Theme
+            Explore 19-Theme Studio
           </button>
         </div>
       </div>
@@ -118,7 +118,7 @@ export const HowToUseGuide: React.FC = () => {
             {
               step: '01',
               title: 'Log Morning Weight',
-              desc: 'On the Dashboard, tap - / + on the Daily Body Weight card right after waking up. VIKTRY computes your 7-day moving average automatically.',
+              desc: 'On the Dashboard, tap - / + on the Daily Body Weight card right after waking up. VIJTRY computes your 7-day moving average automatically.',
               icon: <Scale className="w-5 h-5 text-[#00E5FF]" />
             },
             {
@@ -544,7 +544,7 @@ export const HowToUseGuide: React.FC = () => {
       {/* SECTION 3.3: TRAINING GLOSSARY (PLAIN ENGLISH) */}
       <section className="glass-card p-6 sm:p-8 rounded-3xl space-y-6">
         <div>
-          <h2 className="text-xl font-bold text-white">03. VIKTRY Training Glossary (Plain English)</h2>
+          <h2 className="text-xl font-bold text-white">03. VIJTRY Training Glossary (Plain English)</h2>
           <p className="text-xs text-slate-400 mt-1">
             Every scientific hypertrophy term decoded clearly so you can train with precision.
           </p>

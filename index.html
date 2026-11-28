@@ -1,24 +1,44 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" data-theme="vijtry-liquid">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>VIKTRY — Personal Fitness Command Center</title>
-    <meta name="description" content="VIKTRY Personal Fitness Command Center — 100% Free Structured Hypertrophy, Cardio & Recovery Intelligence for Vijayakumar." />
-    <meta property="og:title" content="VIKTRY — Personal Fitness Command Center" />
-    <meta property="og:description" content="VIKTRY Personal Fitness Command Center — 100% Free Structured Hypertrophy, Cardio & Recovery Intelligence." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>VIJTRY — Own the rep. Claim the victory.</title>
+    <meta name="description" content="VIJTRY — Own the rep. Claim the victory. 100% Free Personal Fitness Command Center for Structured Hypertrophy, Cardio & Recovery Intelligence." />
+    <meta property="og:title" content="VIJTRY — Own the rep. Claim the victory." />
+    <meta property="og:description" content="VIJTRY — Own the rep. Claim the victory. 100% Free Personal Fitness Command Center." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#080A0F" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="VIKTRY" />
+    <meta name="apple-mobile-web-app-title" content="VIJTRY" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('vijtry_theme');
+          if (!saved) {
+            var storeRaw = localStorage.getItem('vijtry-storage-v7') || localStorage.getItem('viktry-storage-v6');
+            if (storeRaw) {
+              var parsed = JSON.parse(storeRaw);
+              if (parsed && parsed.state && parsed.state.themePreset) {
+                saved = parsed.state.themePreset;
+              }
+            }
+          }
+          var theme = saved || 'vijtry-liquid';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'vijtry-liquid');
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

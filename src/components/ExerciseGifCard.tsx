@@ -24,14 +24,14 @@ export const ExerciseGifCard: React.FC<ExerciseGifCardProps> = ({
 
   const sizeClasses =
     size === 'xs'
-      ? 'w-14 h-14 rounded-xl'
+      ? 'w-14 h-14'
       : size === 'sm'
-      ? 'w-[72px] h-[72px] rounded-2xl'
+      ? 'w-[72px] h-[72px]'
       : size === 'md'
-      ? 'w-24 h-24 rounded-2xl'
+      ? 'w-24 h-24'
       : size === 'card'
-      ? 'w-full h-48 rounded-2xl'
-      : 'w-full h-64 rounded-3xl';
+      ? 'w-full h-48'
+      : 'w-full h-64';
 
   const currentSrc =
     customMediaUrl ||
@@ -48,7 +48,13 @@ export const ExerciseGifCard: React.FC<ExerciseGifCardProps> = ({
   return (
     <div
       onClick={onClick}
-      className={`relative overflow-hidden bg-white/95 ring-1 ring-white/20 shadow-inner flex items-center justify-center select-none ${sizeClasses} ${
+      style={{
+        borderRadius: 'var(--radius-control, 12px)',
+        borderColor: 'var(--border-color, rgba(255,255,255,0.15))',
+        borderWidth: 'var(--border-width, 1px)',
+        borderStyle: 'var(--border-style, solid)'
+      }}
+      className={`relative overflow-hidden bg-white rounded-[var(--radius-control)] border border-[var(--border-color)] shadow-inner flex items-center justify-center select-none ${sizeClasses} ${
         onClick ? 'cursor-pointer group' : ''
       } ${className}`}
     >
@@ -61,19 +67,33 @@ export const ExerciseGifCard: React.FC<ExerciseGifCardProps> = ({
           className="w-full h-full object-contain p-1 contrast-105 transition-transform duration-300 group-hover:scale-105"
         />
       ) : (
-        <div className="w-full h-full bg-[#161A24] flex flex-col items-center justify-center p-2 text-[#C6FF00]">
+        <div
+          className="w-full h-full flex flex-col items-center justify-center p-2"
+          style={{
+            backgroundColor: 'var(--bg-elevated, #161A24)',
+            color: 'var(--accent-primary, #C6FF00)'
+          }}
+        >
           <Dumbbell className="w-6 h-6 opacity-80" />
-          <span className="text-[9px] mt-1 font-bold text-slate-300 text-center line-clamp-1">
+          <span
+            className="text-[9px] mt-1 font-bold text-center line-clamp-1"
+            style={{ color: 'var(--text-secondary, #94A3B8)' }}
+          >
             {media.targetMuscle}
           </span>
         </div>
       )}
 
-      {/* Subtle dark vignette rim so bright GIF stage blends seamlessly into Obsidian Liquid Glass */}
-      <div className="absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-black/15 pointer-events-none" />
-
       {showBadge && (
-        <div className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-md bg-[#090B10]/85 backdrop-blur-md border border-white/15 text-[9px] font-black tracking-wider text-[#C6FF00] uppercase">
+        <div
+          className="absolute bottom-1.5 right-1.5 px-2 py-0.5 text-[9px] font-black tracking-wider uppercase"
+          style={{
+            backgroundColor: 'var(--bg-elevated, #090B10)',
+            color: 'var(--accent-primary, #C6FF00)',
+            borderRadius: 'var(--radius-control, 6px)',
+            border: '1px solid var(--border-color, rgba(255,255,255,0.15))'
+          }}
+        >
           GIF
         </div>
       )}

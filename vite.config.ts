@@ -15,9 +15,9 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
           id: '/',
-          name: 'VIKTRY — Personal Fitness Command Center',
-          short_name: 'VIKTRY',
-          description: 'VIKTRY Personal Fitness Command Center — 100% Free Structured Hypertrophy, Cardio & Recovery Intelligence.',
+          name: 'VIJTRY',
+          short_name: 'VIJTRY',
+          description: 'VIJTRY — Own the rep. Claim the victory. 100% Free Personal Fitness Command Center.',
           theme_color: '#080A0F',
           background_color: '#080A0F',
           display: 'standalone',

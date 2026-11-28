@@ -8,9 +8,9 @@ import {
   Play,
   Scale,
   Edit3,
-  ShieldAlert,
   ShieldCheck,
-  HelpCircle
+  HelpCircle,
+  Palette
 } from 'lucide-react';
 import { ExerciseGifCard } from './ExerciseGifCard';
 import { MuscleMap } from './MuscleMap';
@@ -31,7 +31,8 @@ export const Dashboard: React.FC = () => {
     exercises,
     isDeloadWeek,
     streakShieldDates,
-    toggleStreakShield
+    toggleStreakShield,
+    themePreset
   } = useFormaStore();
 
   const todayStr = new Date().toISOString().split('T')[0];
@@ -45,9 +46,9 @@ export const Dashboard: React.FC = () => {
 
   const todayHabit = dailyHabits[todayStr] || {
     date: todayStr,
-    waterMl: 2250,
-    proteinG: 130,
-    sleepHours: 7.5
+    waterMl: 0,
+    proteinG: 0,
+    sleepHours: 0
   };
 
   const todayName = new Date().toLocaleDateString('en-US', { weekday: 'long' }) as any;
@@ -77,8 +78,25 @@ export const Dashboard: React.FC = () => {
     Math.round((todayCardioMin / profile.dailyCardioTargetMinutes) * 100)
   );
 
-  const lifetimeTonnage = workoutSessions.reduce((acc, s) => acc + s.totalVolume, 138600);
-  const relativeBench = Number((85 / (latestWeight || 78)).toFixed(2));
+  // Authentic metrics: 0 when data is wiped clean
+  const lifetimeTonnage = workoutSessions.reduce((acc, s) => acc + s.totalVolume, 0);
+  const activeStreakDays = workoutSessions.length + streakShieldDates.length;
+
+  // Compute top bench press from logged sessions if any
+  let topBenchWeight = 0;
+  workoutSessions.forEach((s) => {
+    s.exercises.forEach((ex) => {
+      if (ex.exerciseId === 'barbell-bench-press') {
+        ex.sets.forEach((st) => {
+          if (st.completed && st.weight > topBenchWeight) {
+            topBenchWeight = st.weight;
+          }
+        });
+      }
+    });
+  });
+  const relativeBench =
+    topBenchWeight > 0 ? Number((topBenchWeight / (latestWeight || 78)).toFixed(2)) : 0;
 
   const handleSaveWeight = () => {
     logBodyWeight(Number(weightInput), todayStr);
@@ -117,9 +135,9 @@ export const Dashboard: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 sm:space-y-8 pb-24 max-w-7xl mx-auto px-4 sm:px-6 pt-5">
+    <div className="space-y-6 sm:space-y-8 max-w-7xl mx-auto px-4 sm:px-6 pt-5">
       {/* Hero Greeting & Streak Shield Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 glass-card p-6 sm:p-8 rounded-3xl relative overflow-hidden">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 glass-card p-6 sm:p-8 relative overflow-hidden">
         <div className="flex items-center gap-4 sm:gap-5 relative z-10">
           <img
             src={profile.avatarUrl}
@@ -129,11 +147,13 @@ export const Dashboard: React.FC = () => {
           />
           <div>
             <div className="flex items-center gap-2 text-xs text-slate-400 flex-wrap">
-              <span className="font-bold text-[#C6FF00]">VIKTRY Command Center</span>
+              <span className="font-bold text-[#C6FF00]">
+                VIJTRY — Own the rep. Claim the victory.
+              </span>
               <span aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-1 text-white font-semibold">
                 <Flame className="w-3.5 h-3.5 text-[#C6FF00]" />
-                {5 + streakShieldDates.length} Day Protected Streak
+                {activeStreakDays} Day Protected Streak
               </span>
               {isDeloadWeek && (
                 <>
@@ -154,7 +174,10 @@ export const Dashboard: React.FC = () => {
             </h1>
             <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
               Goal: <strong className="text-white">{profile.primaryGoal}</strong> · Relative Bench:{' '}
-              <strong className="text-[#C6FF00] tabular-nums">{relativeBench}× BW</strong> · Lifetime Tonnage:{' '}
+              <strong className="text-[#C6FF00] tabular-nums">
+                {relativeBench > 0 ? `${relativeBench}× BW` : 'No sets yet'}
+              </strong>{' '}
+              · Logged Volume:{' '}
               <strong className="text-[#00E5FF] tabular-nums">
                 {lifetimeTonnage.toLocaleString()} kg
               </strong>
@@ -162,7 +185,7 @@ export const Dashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Quick Actions: Streak Shield, How to Use, Start Cardio */}
+        {/* Quick Actions: Streak Shield, Theme Studio, How to Use, Start Cardio */}
         <div className="flex flex-wrap items-center gap-2.5 relative z-10">
           <button
             type="button"
@@ -175,7 +198,16 @@ export const Dashboard: React.FC = () => {
             title="Protect your training streak when sick or traveling"
           >
             <ShieldCheck className="w-4 h-4" />
-            {isTodayShielded ? 'Streak Shield: ON' : 'Streak Shield (Sick/Travel)'}
+            {isTodayShielded ? 'Streak Shield: ON' : 'Streak Shield'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('profile')}
+            className="min-h-[44px] px-4 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition"
+          >
+            <Palette className="w-4 h-4 text-[#C6FF00]" />
+            Theme: {themePreset}
           </button>
 
           <button
@@ -202,7 +234,7 @@ export const Dashboard: React.FC = () => {
       </div>
 
       {/* Hero Today's Session Card with Realistic Human MuscleMap & Live Looping GIFs */}
-      <div className="glass-card p-6 sm:p-8 rounded-3xl relative overflow-hidden">
+      <div className="glass-card p-6 sm:p-8 relative overflow-hidden">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative z-10">
           <div className="max-w-2xl space-y-3">
             <div className="text-xs font-bold text-[#C6FF00] tracking-wide">
@@ -229,7 +261,7 @@ export const Dashboard: React.FC = () => {
                         exerciseId={exItem.exerciseId}
                         customMediaUrl={meta?.localGif}
                         size="xs"
-                        className="w-12 h-12 rounded-xl shrink-0"
+                        className="w-12 h-12 shrink-0"
                       />
                       <div className="min-w-0">
                         <p className="text-xs font-bold text-white truncate">
@@ -260,7 +292,7 @@ export const Dashboard: React.FC = () => {
               onClick={handleStartTodayWorkout}
               className="w-full sm:w-auto min-h-[52px] flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-[#C6FF00] text-black font-extrabold text-sm shadow-xl hover:opacity-95 active:scale-[0.99] transition"
             >
-              <Play className="w-4 h-4 fill-black" />
+              <Play className="w-4 h-4 fill-current" />
               {todayWorkoutDay.isRestDay ? 'View Recovery Protocol' : 'Start Workout Session'}
             </button>
           </div>
@@ -270,7 +302,7 @@ export const Dashboard: React.FC = () => {
       {/* Daily Body Weight, Hydration/Protein & 30-Min Cardio Pillar */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Daily Body Weight Card */}
-        <div className="glass-card p-6 rounded-3xl flex flex-col justify-between">
+        <div className="glass-card p-6 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-400">Daily Body Weight</span>
             <Scale className="w-4 h-4 text-[#C6FF00]" />
@@ -310,7 +342,11 @@ export const Dashboard: React.FC = () => {
                   </button>
                 </div>
               )}
-              <p className="text-xs text-emerald-400 mt-1">-0.3 kg vs 7-day moving avg</p>
+              <p className="text-xs text-slate-400 mt-1">
+                {bodyWeightLogs.length > 0
+                  ? `${bodyWeightLogs.length} weigh-in entries logged`
+                  : 'Tap Save or -/+ to log today’s weight'}
+              </p>
             </div>
 
             <div className="flex items-center gap-1.5">
@@ -341,9 +377,9 @@ export const Dashboard: React.FC = () => {
         </div>
 
         {/* Hydration & Protein Card */}
-        <div className="glass-card p-6 rounded-3xl flex flex-col justify-between">
+        <div className="glass-card p-6 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-400">Hydration & Protein</span>
+            <span className="text-xs font-bold text-slate-400">Hydration &amp; Protein</span>
             <Droplet className="w-4 h-4 text-[#00E5FF]" />
           </div>
 
@@ -383,7 +419,7 @@ export const Dashboard: React.FC = () => {
         </div>
 
         {/* Daily Cardio Pillar Card */}
-        <div className="glass-card p-6 rounded-3xl flex flex-col justify-between">
+        <div className="glass-card p-6 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-400">Daily Cardio Pillar</span>
             <Activity className="w-4 h-4 text-[#00E5FF]" />

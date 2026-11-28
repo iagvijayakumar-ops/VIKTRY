@@ -1,6 +1,6 @@
 import React from 'react';
 
-interface ViktryLogoProps {
+interface VijtryLogoProps {
   size?: 'sm' | 'md' | 'lg';
   showWordmark?: boolean;
   subtitle?: string;
@@ -8,19 +8,20 @@ interface ViktryLogoProps {
 }
 
 /**
- * Minimalist Geometric VIKTRY Emblem
- * Precision dual-wing "V" apex mark with inner athletic chevron cut.
+ * Minimalist Geometric VIJTRY Emblem
+ * Tagline: "Own the rep. Claim the victory."
+ * Consumes semantic 19-theme design tokens.
  */
-export const ViktryLogo: React.FC<ViktryLogoProps> = ({
+export const VijtryLogo: React.FC<VijtryLogoProps> = ({
   size = 'md',
   showWordmark = true,
   subtitle,
   className = ''
 }) => {
   const boxSizes = {
-    sm: 'w-8 h-8 rounded-xl',
-    md: 'w-9 h-9 rounded-xl',
-    lg: 'w-12 h-12 rounded-2xl'
+    sm: 'w-8 h-8',
+    md: 'w-9 h-9',
+    lg: 'w-12 h-12'
   }[size];
 
   const svgSizes = {
@@ -38,9 +39,12 @@ export const ViktryLogo: React.FC<ViktryLogoProps> = ({
   return (
     <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
       <div
-        className={`${boxSizes} relative flex items-center justify-center bg-black/80 border border-white/15 shadow-lg overflow-hidden shrink-0`}
+        className={`${boxSizes} relative flex items-center justify-center overflow-hidden shrink-0`}
         style={{
-          boxShadow: '0 0 18px var(--vk-accent-glow, rgba(198,255,0,0.22))'
+          backgroundColor: 'var(--bg-elevated, #0E121A)',
+          borderRadius: 'var(--radius-control, 12px)',
+          border: 'var(--border-width, 1px) var(--border-style, solid) var(--border-color, rgba(255,255,255,0.15))',
+          boxShadow: 'var(--shadow-card, 0 4px 14px rgba(0,0,0,0.25))'
         }}
       >
         <svg
@@ -48,17 +52,17 @@ export const ViktryLogo: React.FC<ViktryLogoProps> = ({
           viewBox="0 0 36 36"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          aria-label="VIKTRY Logo"
+          aria-label="VIJTRY Logo"
         >
           {/* Outer Precision V Wing */}
           <path
             d="M5 7L18 30L31 7H25.2L18 20.2L10.8 7H5Z"
-            fill="var(--vk-accent, #C6FF00)"
+            fill="var(--accent-primary, #C6FF00)"
           />
           {/* Inner Floating Apex Shard */}
           <path
             d="M14.2 7L18 14L21.8 7H14.2Z"
-            fill="var(--vk-secondary, #00E5FF)"
+            fill="var(--accent-secondary, #00E5FF)"
           />
         </svg>
       </div>
@@ -66,12 +70,19 @@ export const ViktryLogo: React.FC<ViktryLogoProps> = ({
       {showWordmark && (
         <div className="flex flex-col leading-none">
           <span
-            className={`${textSizes} font-extrabold tracking-tight text-white`}
+            className={`${textSizes} font-extrabold tracking-tight`}
+            style={{
+              color: 'var(--text-primary, #F8FAFC)',
+              fontFamily: 'var(--font-display, inherit)'
+            }}
           >
-            VIKTRY
+            VIJTRY
           </span>
           {subtitle && (
-            <span className="text-[10px] font-medium text-slate-400 tracking-wide mt-0.5">
+            <span
+              className="text-[10px] font-medium tracking-wide mt-0.5"
+              style={{ color: 'var(--text-secondary, #94A3B8)' }}
+            >
               {subtitle}
             </span>
           )}
@@ -80,3 +91,5 @@ export const ViktryLogo: React.FC<ViktryLogoProps> = ({
     </div>
   );
 };
+
+export const ViktryLogo = VijtryLogo;

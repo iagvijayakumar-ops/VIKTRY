@@ -1,57 +1,17 @@
 @import "tailwindcss";
-
-:root,
-[data-theme="obsidian-volt"] {
-  --vk-bg: #080A0F;
-  --vk-card: rgba(20, 24, 34, 0.72);
-  --vk-panel: rgba(14, 18, 26, 0.92);
-  --vk-border: rgba(255, 255, 255, 0.13);
-  --vk-accent: #C6FF00;
-  --vk-accent-glow: rgba(198, 255, 0, 0.25);
-  --vk-secondary: #00E5FF;
-  --vk-gold: #FFB800;
-}
-
-[data-theme="liquid-obsidian"] {
-  --vk-bg: #0A0B0E;
-  --vk-card: rgba(24, 27, 36, 0.75);
-  --vk-panel: rgba(16, 18, 24, 0.94);
-  --vk-border: rgba(255, 255, 255, 0.20);
-  --vk-accent: #3B82F6;
-  --vk-accent-glow: rgba(59, 130, 246, 0.28);
-  --vk-secondary: #38BDF8;
-  --vk-gold: #F59E0B;
-}
-
-[data-theme="solar-crimson"] {
-  --vk-bg: #0B080A;
-  --vk-card: rgba(28, 18, 24, 0.74);
-  --vk-panel: rgba(20, 12, 16, 0.94);
-  --vk-border: rgba(255, 59, 92, 0.22);
-  --vk-accent: #FF3B5C;
-  --vk-accent-glow: rgba(255, 59, 92, 0.28);
-  --vk-secondary: #FFB800;
-  --vk-gold: #C6FF00;
-}
-
-[data-theme="amoled-stealth"] {
-  --vk-bg: #000000;
-  --vk-card: rgba(10, 10, 12, 0.92);
-  --vk-panel: rgba(5, 5, 7, 0.98);
-  --vk-border: rgba(255, 255, 255, 0.16);
-  --vk-accent: #C6FF00;
-  --vk-accent-glow: rgba(198, 255, 0, 0.20);
-  --vk-secondary: #00E5FF;
-  --vk-gold: #FFB800;
-}
+@import "./styles/themes.css";
 
 @layer base {
   body {
-    background-color: var(--vk-bg, #080A0F);
-    color: #F8FAFC;
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
   }
 
   code, pre, .font-mono {
@@ -60,38 +20,248 @@
 }
 
 .vk-canvas {
-  background-color: var(--vk-bg, #080A0F);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  background-image: var(--canvas-pattern);
+  background-size: 24px 24px;
 }
 
 .glass-card {
-  background: var(--vk-card, rgba(20, 24, 34, 0.72));
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  border: 1px solid var(--vk-border, rgba(255, 255, 255, 0.13));
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+  background: var(--bg-surface);
+  backdrop-filter: var(--surface-blur);
+  -webkit-backdrop-filter: var(--surface-blur);
+  border-width: var(--border-width);
+  border-style: var(--border-style);
+  border-color: var(--border-color);
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-card);
+  color: var(--text-primary);
+}
+
+/* Deconstructivism subtle angled corner clip on hero cards */
+[data-theme="deconstructivism"] .glass-card {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+/* Exaggerated Minimalism oversized display headings */
+[data-theme="exaggerated-minimalism"] h1,
+[data-theme="exaggerated-minimalism"] h2 {
+  letter-spacing: -0.04em;
+  font-weight: 900;
 }
 
 .glass-panel {
-  background: var(--vk-panel, rgba(14, 18, 26, 0.92));
-  backdrop-filter: blur(32px) saturate(190%);
-  -webkit-backdrop-filter: blur(32px) saturate(190%);
-  border: 1px solid var(--vk-border, rgba(255, 255, 255, 0.18));
-  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.75);
+  background: var(--bg-elevated);
+  backdrop-filter: var(--surface-blur);
+  -webkit-backdrop-filter: var(--surface-blur);
+  border-width: var(--border-width);
+  border-style: var(--border-style);
+  border-color: var(--border-color);
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-card);
+  color: var(--text-primary);
 }
 
 .glass-pill {
-  background: var(--vk-panel, rgba(22, 27, 38, 0.92));
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid var(--vk-border, rgba(255, 255, 255, 0.20));
+  background: var(--bg-elevated);
+  backdrop-filter: var(--surface-blur);
+  -webkit-backdrop-filter: var(--surface-blur);
+  border-width: var(--border-width);
+  border-style: var(--border-style);
+  border-color: var(--border-color);
+  border-radius: var(--radius-control);
+}
+
+/* Universal Light & Dark Theme Token Adaptation for Tailwind Utility Classes */
+[data-theme] .bg-\[\#C6FF00\] {
+  background-color: var(--accent-primary) !important;
+  color: var(--text-on-accent) !important;
+  border-radius: var(--radius-control);
+}
+
+[data-theme] .text-\[\#C6FF00\] {
+  color: var(--accent-primary) !important;
+}
+
+[data-theme] .border-\[\#C6FF00\],
+[data-theme] .border-\[\#C6FF00\]\/40,
+[data-theme] .border-\[\#C6FF00\]\/30,
+[data-theme] .border-\[\#C6FF00\]\/25 {
+  border-color: var(--accent-primary) !important;
+}
+
+[data-theme] .text-\[\#00E5FF\] {
+  color: var(--accent-secondary) !important;
+}
+
+[data-theme] .bg-\[\#00E5FF\] {
+  background-color: var(--accent-secondary) !important;
+  color: var(--text-on-accent) !important;
+}
+
+/* Ensure light-canvas themes automatically remap hardcoded white/slate text and dark translucent boxes for WCAG AA contrast */
+[data-theme="brutalist"],
+[data-theme="neo-brutalism"],
+[data-theme="bauhaus"],
+[data-theme="swiss-style"],
+[data-theme="wireframe"],
+[data-theme="bento"],
+[data-theme="flat-design"],
+[data-theme="minimalistic"],
+[data-theme="exaggerated-minimalism"],
+[data-theme="japandi"],
+[data-theme="wabi-sabi"],
+[data-theme="scandinavian"] {
+  color: var(--text-primary);
+}
+
+[data-theme="brutalist"] .text-white,
+[data-theme="neo-brutalism"] .text-white,
+[data-theme="bauhaus"] .text-white,
+[data-theme="swiss-style"] .text-white,
+[data-theme="wireframe"] .text-white,
+[data-theme="bento"] .text-white,
+[data-theme="flat-design"] .text-white,
+[data-theme="minimalistic"] .text-white,
+[data-theme="exaggerated-minimalism"] .text-white,
+[data-theme="japandi"] .text-white,
+[data-theme="wabi-sabi"] .text-white,
+[data-theme="scandinavian"] .text-white {
+  color: var(--text-primary) !important;
+}
+
+[data-theme="brutalist"] .text-slate-200,
+[data-theme="brutalist"] .text-slate-300,
+[data-theme="brutalist"] .text-slate-400,
+[data-theme="neo-brutalism"] .text-slate-200,
+[data-theme="neo-brutalism"] .text-slate-300,
+[data-theme="neo-brutalism"] .text-slate-400,
+[data-theme="bauhaus"] .text-slate-200,
+[data-theme="bauhaus"] .text-slate-300,
+[data-theme="bauhaus"] .text-slate-400,
+[data-theme="swiss-style"] .text-slate-200,
+[data-theme="swiss-style"] .text-slate-300,
+[data-theme="swiss-style"] .text-slate-400,
+[data-theme="wireframe"] .text-slate-200,
+[data-theme="wireframe"] .text-slate-300,
+[data-theme="wireframe"] .text-slate-400,
+[data-theme="bento"] .text-slate-200,
+[data-theme="bento"] .text-slate-300,
+[data-theme="bento"] .text-slate-400,
+[data-theme="flat-design"] .text-slate-200,
+[data-theme="flat-design"] .text-slate-300,
+[data-theme="flat-design"] .text-slate-400,
+[data-theme="minimalistic"] .text-slate-200,
+[data-theme="minimalistic"] .text-slate-300,
+[data-theme="minimalistic"] .text-slate-400,
+[data-theme="exaggerated-minimalism"] .text-slate-200,
+[data-theme="exaggerated-minimalism"] .text-slate-300,
+[data-theme="exaggerated-minimalism"] .text-slate-400,
+[data-theme="japandi"] .text-slate-200,
+[data-theme="japandi"] .text-slate-300,
+[data-theme="japandi"] .text-slate-400,
+[data-theme="wabi-sabi"] .text-slate-200,
+[data-theme="wabi-sabi"] .text-slate-300,
+[data-theme="wabi-sabi"] .text-slate-400,
+[data-theme="scandinavian"] .text-slate-200,
+[data-theme="scandinavian"] .text-slate-300,
+[data-theme="scandinavian"] .text-slate-400 {
+  color: var(--text-secondary) !important;
+}
+
+[data-theme="brutalist"] .bg-white\/5,
+[data-theme="brutalist"] .bg-white\/10,
+[data-theme="brutalist"] .bg-black\/40,
+[data-theme="brutalist"] .bg-black\/50,
+[data-theme="brutalist"] .bg-black\/60,
+[data-theme="neo-brutalism"] .bg-white\/5,
+[data-theme="neo-brutalism"] .bg-white\/10,
+[data-theme="neo-brutalism"] .bg-black\/40,
+[data-theme="neo-brutalism"] .bg-black\/50,
+[data-theme="neo-brutalism"] .bg-black\/60,
+[data-theme="bauhaus"] .bg-white\/5,
+[data-theme="bauhaus"] .bg-white\/10,
+[data-theme="bauhaus"] .bg-black\/40,
+[data-theme="bauhaus"] .bg-black\/50,
+[data-theme="bauhaus"] .bg-black\/60,
+[data-theme="swiss-style"] .bg-white\/5,
+[data-theme="swiss-style"] .bg-white\/10,
+[data-theme="swiss-style"] .bg-black\/40,
+[data-theme="swiss-style"] .bg-black\/50,
+[data-theme="swiss-style"] .bg-black\/60,
+[data-theme="wireframe"] .bg-white\/5,
+[data-theme="wireframe"] .bg-white\/10,
+[data-theme="wireframe"] .bg-black\/40,
+[data-theme="wireframe"] .bg-black\/50,
+[data-theme="wireframe"] .bg-black\/60,
+[data-theme="bento"] .bg-white\/5,
+[data-theme="bento"] .bg-white\/10,
+[data-theme="bento"] .bg-black\/40,
+[data-theme="bento"] .bg-black\/50,
+[data-theme="bento"] .bg-black\/60,
+[data-theme="flat-design"] .bg-white\/5,
+[data-theme="flat-design"] .bg-white\/10,
+[data-theme="flat-design"] .bg-black\/40,
+[data-theme="flat-design"] .bg-black\/50,
+[data-theme="flat-design"] .bg-black\/60,
+[data-theme="minimalistic"] .bg-white\/5,
+[data-theme="minimalistic"] .bg-white\/10,
+[data-theme="minimalistic"] .bg-black\/40,
+[data-theme="minimalistic"] .bg-black\/50,
+[data-theme="minimalistic"] .bg-black\/60,
+[data-theme="exaggerated-minimalism"] .bg-white\/5,
+[data-theme="exaggerated-minimalism"] .bg-white\/10,
+[data-theme="exaggerated-minimalism"] .bg-black\/40,
+[data-theme="exaggerated-minimalism"] .bg-black\/50,
+[data-theme="exaggerated-minimalism"] .bg-black\/60,
+[data-theme="japandi"] .bg-white\/5,
+[data-theme="japandi"] .bg-white\/10,
+[data-theme="japandi"] .bg-black\/40,
+[data-theme="japandi"] .bg-black\/50,
+[data-theme="japandi"] .bg-black\/60,
+[data-theme="wabi-sabi"] .bg-white\/5,
+[data-theme="wabi-sabi"] .bg-white\/10,
+[data-theme="wabi-sabi"] .bg-black\/40,
+[data-theme="wabi-sabi"] .bg-black\/50,
+[data-theme="wabi-sabi"] .bg-black\/60,
+[data-theme="scandinavian"] .bg-white\/5,
+[data-theme="scandinavian"] .bg-white\/10,
+[data-theme="scandinavian"] .bg-black\/40,
+[data-theme="scandinavian"] .bg-black\/50,
+[data-theme="scandinavian"] .bg-black\/60 {
+  background-color: var(--bg-input) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="brutalist"] .border-white\/10,
+[data-theme="brutalist"] .border-white\/15,
+[data-theme="neo-brutalism"] .border-white\/10,
+[data-theme="neo-brutalism"] .border-white\/15,
+[data-theme="bauhaus"] .border-white\/10,
+[data-theme="bauhaus"] .border-white\/15,
+[data-theme="swiss-style"] .border-white\/10,
+[data-theme="swiss-style"] .border-white\/15,
+[data-theme="wireframe"] .border-white\/10,
+[data-theme="wireframe"] .border-white\/15,
+[data-theme="bento"] .border-white\/10,
+[data-theme="bento"] .border-white\/15,
+[data-theme="flat-design"] .border-white\/10,
+[data-theme="flat-design"] .border-white\/15,
+[data-theme="minimalistic"] .border-white\/10,
+[data-theme="minimalistic"] .border-white\/15,
+[data-theme="exaggerated-minimalism"] .border-white\/10,
+[data-theme="exaggerated-minimalism"] .border-white\/15,
+[data-theme="japandi"] .border-white\/10,
+[data-theme="japandi"] .border-white\/15,
+[data-theme="wabi-sabi"] .border-white\/10,
+[data-theme="wabi-sabi"] .border-white\/15,
+[data-theme="scandinavian"] .border-white\/10,
+[data-theme="scandinavian"] .border-white\/15 {
+  border-color: var(--border-color) !important;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
-}
-
-.volt-glow {
-  box-shadow: 0 0 24px var(--vk-accent-glow, rgba(198, 255, 0, 0.25));
 }
 
 /* Custom Scrollbar */
@@ -100,12 +270,12 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(8, 10, 15, 0.8);
+  background: var(--bg-canvas);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--border-color);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--vk-accent, #C6FF00);
+  background: var(--accent-primary);
 }

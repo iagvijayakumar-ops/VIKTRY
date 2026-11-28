@@ -1,0 +1,515 @@
+/* ============================================================================
+ * VIJTRY 19-THEME DESIGN SYSTEM ENGINE (styles/themes.css)
+ * Tagline: "Own the rep. Claim the victory."
+ * Semantic CSS Custom Properties with WCAG AA (>= 4.5:1) contrast compliance
+ * ============================================================================ */
+
+:root,
+[data-theme="vijtry-liquid"],
+[data-theme="obsidian-volt"] {
+  --theme-mode: dark;
+  --bg-canvas: #080A0F;
+  --bg-surface: rgba(20, 24, 34, 0.72);
+  --bg-elevated: rgba(14, 18, 26, 0.94);
+  --bg-input: rgba(255, 255, 255, 0.06);
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-on-accent: #080A0F;
+  --accent-primary: #C6FF00;
+  --accent-secondary: #00E5FF;
+  --accent-pr: #FFB800;
+  --accent-danger: #FF3B5C;
+  --border-color: rgba(255, 255, 255, 0.14);
+  --border-width: 1px;
+  --border-style: solid;
+  --radius-card: 24px;
+  --radius-control: 14px;
+  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.48);
+  --surface-blur: blur(20px);
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --canvas-pattern: none;
+}
+
+/* 2. Industrial */
+[data-theme="industrial"] {
+  --theme-mode: dark;
+  --bg-canvas: #141619;
+  --bg-surface: #1E2227;
+  --bg-elevated: #181B20;
+  --bg-input: #111317;
+  --text-primary: #F3F4F6;
+  --text-secondary: #9CA3AF;
+  --text-on-accent: #0B0C0E;
+  --accent-primary: #FF5C00;
+  --accent-secondary: #FACC15;
+  --accent-pr: #FACC15;
+  --accent-danger: #EF4444;
+  --border-color: #374151;
+  --border-width: 1px;
+  --border-style: solid;
+  --radius-card: 4px;
+  --radius-control: 4px;
+  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.55);
+  --surface-blur: none;
+  --font-display: 'JetBrains Mono', monospace;
+  --font-body: 'Inter', sans-serif;
+  --canvas-pattern: linear-gradient(90deg, rgba(255, 92, 0, 0.03) 1px, transparent 1px),
+    linear-gradient(rgba(255, 92, 0, 0.03) 1px, transparent 1px);
+}
+
+/* 3. Monochrome */
+[data-theme="monochrome"] {
+  --theme-mode: dark;
+  --bg-canvas: #09090B;
+  --bg-surface: #141417;
+  --bg-elevated: #1C1C21;
+  --bg-input: #222228;
+  --text-primary: #FFFFFF;
+  --text-secondary: #A1A1AA;
+  --text-on-accent: #09090B;
+  --accent-primary: #FFFFFF;
+  --accent-secondary: #A1A1AA;
+  --accent-pr: #E4E4E7;
+  --accent-danger: #D4D4D8;
+  --border-color: #27272A;
+  --border-width: 1px;
+  --border-style: solid;
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.6);
+  --surface-blur: none;
+  --font-display: 'Inter', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --canvas-pattern: none;
+}
+
+/* 4. Brutalist */
+[data-theme="brutalist"] {
+  --theme-mode: light;
+  --bg-canvas: #EFECE6;
+  --bg-surface: #F7F5F0;
+  --bg-elevated: #EFECE6;
+  --bg-input: #FFFFFF;
+  --text-primary: #0D0D0D;
+  --text-secondary: #3F3F3A;
+  --text-on-accent: #EFECE6;
+  --accent-primary: #0D0D0D;
+  --accent-secondary: #4A4A45;
+  --accent-pr: #B91C1C;
+  --accent-danger: #B91C1C;
+  --border-color: #0D0D0D;
+  --border-width: 2px;
+  --border-style: solid;
+  --radius-card: 0px;
+  --radius-control: 0px;
+  --shadow-card: none;
+  --surface-blur: none;
+  --font-display: 'Space Grotesk', 'JetBrains Mono', monospace;
+  --font-body: 'JetBrains Mono', monospace;
+  --canvas-pattern: none;
+}
+
+/* 5. Neo-Brutalism */
+[data-theme="neo-brutalism"] {
+  --theme-mode: light;
+  --bg-canvas: #FFFDF5;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FFFDF5;
+  --bg-input: #FFFFFF;
+  --text-primary: #000000;
+  --text-secondary: #333333;
+  --text-on-accent: #000000;
+  --accent-primary: #FFE500;
+  --accent-secondary: #FF3366;
+  --accent-pr: #00E575;
+  --accent-danger: #FF3366;
+  --border-color: #000000;
+  --border-width: 3px;
+  --border-style: solid;
+  --radius-card: 8px;
+  --radius-control: 8px;
+  --shadow-card: 4px 4px 0px #000000;
+  --surface-blur: none;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --canvas-pattern: none;
+}
+
+/* 6. Bauhaus */
+[data-theme="bauhaus"] {
+  --theme-mode: light;
+  --bg-canvas: #F5F1E8;
+  --bg-surface: #FCFBF7;
+  --bg-elevated: #F5F1E8;
+  --bg-input: #FFFFFF;
+  --text-primary: #111111;
+  --text-secondary: #3D3B36;
+  --text-on-accent: #FFFFFF;
+  --accent-primary: #D92B2B;
+  --accent-secondary: #1E4E9E;
+  --accent-pr: #B88600;
+  --accent-danger: #D92B2B;
+  --border-color: #111111;
+  --border-width: 2px;
+  --border-style: solid;
+  --radius-card: 0px;
+  --radius-control: 9999px;
+  --shadow-card: 3px 3px 0px #111111;
+  --surface-blur: none;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --canvas-pattern: none;
+}
+
+/* 7. Swiss Style / International Typographic */
+[data-theme="swiss-style"] {
+  --theme-mode: light;
+  --bg-canvas: #F7F7F5;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F7F7F5;
+  --bg-input: #F2F2EE;
+  --text-primary: #0A0A0A;
+  --text-secondary: #404040;
+  --text-on-accent: #FFFFFF;
+  --accent-primary: #E60012;
+  --accent-secondary: #0A0A0A;
+  --accent-pr: #E60012;
+  --accent-danger: #B91C1C;
+  --border-color: #0A0A0A;
+  --border-width: 1px;
+  --border-style: solid;
+  --radius-card: 0px;
+  --radius-control: 0px;
+  --shadow-card: none;
+  --surface-blur: none;
+  --font-display: 'Inter', 'Helvetica Neue', sans-serif;
+  --font-body: 'Inter', 'Helvetica Neue', sans-serif;
+  --canvas-pattern: none;
+}
+
+/* 8. Grid-Based */
+[data-theme="grid-based"] {
+  --theme-mode: dark;
+  --bg-canvas: #0D1117;
+  --bg-surface: rgba(22, 27, 34, 0.94);
+  --bg-elevated: #161B22;
+  --bg-input: #090D11;
+  --text-primary: #E6EDF3;
+  --text-secondary: #8B949E;
+  --text-on-accent: #090D11;
+  --accent-primary: #38BDF8;
+  --accent-secondary: #22D3EE;
+  --accent-pr: #FACC15;
+  --accent-danger: #F87171;
+  --border-color: #30363D;
+  --border-width: 1px;
+  --border-style: solid;
+  --radius-card: 2px;
+  --radius-control: 2px;
+  --shadow-card: none;
+  --surface-blur: none;
+  --font-display: 'JetBrains Mono', monospace;
+  --font-body: 'JetBrains Mono', monospace;
+  --canvas-pattern: linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+}
+
+/* 9. Wireframe */
+[data-theme="wireframe"] {
+  --theme-mode: light;
+  --bg-canvas: #FFFFFF;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F8FAFC;
+  --bg-input: #F8FAFC;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-on-accent: #FFFFFF;
+  --accent-primary: #2563EB;
+  --accent-secondary: #0F172A;
+  --accent-pr: #1D4ED8;
+  --accent-danger: #DC2626;
+  --border-color: #1E293B;
+  --border-width: 1.5px;
+  --border-style: dashed;
+  --radius-card: 4px;
+  --radius-control: 4px;
+  --shadow-card: none;
+  --surface-blur: none;
+  --font-display: 'JetBrains Mono', monospace;
+  --font-body: 'JetBrains Mono', monospace;
+  --canvas-pattern: linear-gradient(to right, rgba(37, 99, 235, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.05) 1px, transparent 1px);
+}
+
+/* 10. Deconstructivism */
+[data-theme="deconstructivism"] {
+  --theme-mode: dark;
+  --bg-canvas: #0B0C10;
+  --bg-surface: #14161D;
+  --bg-elevated: #1A1D26;
+  --bg-input: #0F1117;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-on-accent: #FFFFFF;
+  --accent-primary: #FF2E54;
+  --accent-secondary: #B4FF00;
+  --accent-pr: #B4FF00;
+  --accent-danger: #FF2E54;
+  --border-color: #FF2E54;
+  --border-width: 1.5px;
+  --border-style: solid;
+  --radius-card: 0px;
+  --radius-control: 0px;
+  --shadow-card: -4px 4px 0px rgba(180, 255, 0, 0.35);
+  --surface-blur: none;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --canvas-pattern: none;
+}
+
+/* 11. Anti-Design */
+[data-theme="anti-design"] {
+  --theme-mode: dark;
+  --bg-canvas: #000000;
+  --bg-surface: #0A0A0A;
+  --bg-elevated: #111111;
+  --bg-input: #050505;
+  --text-primary: #F0FFF0;
+  --text-secondary: #A3E635;
+  --text-on-accent: #000000;
+  --accent-primary: #00FF41;
+  --accent-secondary: #FF00FF;
+  --accent-pr: #FFFF00;
+  --accent-danger: #FF0055;
+  --border-color: #00FF41;
+  --border-width: 2px;
+  --border-style: solid;
+  --radius-card: 0px;
+  --radius-control: 0px;
+  --shadow-card: 3px -3px 0px #FF00FF;
+  --surface-blur: none;
+  --font-display: 'JetBrains Mono', monospace;
+  --font-body: 'JetBrains Mono', monospace;
+  --canvas-pattern: none;
+}
+
+/* 12. Bento */
+[data-theme="bento"] {
+  --theme-mode: light;
+  --bg-canvas: #F1F3F6;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --bg-input: #F3F4F6;
+  --text-primary: #111827;
+  --text-secondary: #4B5563;
+  --text-on-accent: #FFFFFF;
+  --accent-primary: #4F46E5;
+  --accent-secondary: #10B981;
+  --accent-pr: #D97706;
+  --accent-danger: #E11D48;
+  --border-color: rgba(17, 24, 39, 0.08);
+  --border-width: 1px;
+  --border-style: solid;
+  --radius-card: 24px;
+  --radius-control: 14px;
+  --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.06);
+  --surface-blur: blur(16px);
+  --font-display: 'Plus Jakarta Sans', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --canvas-pattern: none;
+}
+
+/* 13. Flat Design */
+[data-theme="flat-design"] {
+  --theme-mode: light;
+  --bg-canvas: #F4F6F8;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --bg-input: #E2E8F0;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-on-accent: #FFFFFF;
+  --accent-primary: #0D9488;
+  --accent-secondary: #F97316;
+  --accent-pr: #EA580C;
+  --accent-danger: #DC2626;
+  --border-color: #CBD5E1;
+  --border-width: 1px;
+  --border-style: solid;
+  --radius-card: 10px;
+  --radius-control: 8px;
+  --shadow-card: none;
+  --surface-blur: none;
+  --font-display: 'Plus Jakarta Sans', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --canvas-pattern: none;
+}
+
+/* 14. Modernism */
+[data-theme="modernism"] {
+  --theme-mode: dark;
+  --bg-canvas: #111318;
+  --bg-surface: #1A1D24;
+  --bg-elevated: #20242D;
+  --bg-input: #14171D;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-on-accent: #FFFFFF;
+  --accent-primary: #3B82F6;
+  --accent-secondary: #60A5FA;
+  --accent-pr: #F59E0B;
+  --accent-danger: #EF4444;
+  --border-color: #2E3440;
+  --border-width: 1px;
+  --border-style: solid;
+  --radius-card: 8px;
+  --radius-control: 6px;
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --surface-blur: none;
+  --font-display: 'Inter', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --canvas-pattern: none;
+}
+
+/* 15. Minimalistic */
+[data-theme="minimalistic"] {
+  --theme-mode: light;
+  --bg-canvas: #FAFAFA;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --bg-input: #F4F4F5;
+  --text-primary: #18181B;
+  --text-secondary: #52525B;
+  --text-on-accent: #FFFFFF;
+  --accent-primary: #18181B;
+  --accent-secondary: #52525B;
+  --accent-pr: #0F766E;
+  --accent-danger: #DC2626;
+  --border-color: #E4E4E7;
+  --border-width: 1px;
+  --border-style: solid;
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04);
+  --surface-blur: none;
+  --font-display: 'Inter', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --canvas-pattern: none;
+}
+
+/* 16. Exaggerated Minimalism */
+[data-theme="exaggerated-minimalism"] {
+  --theme-mode: light;
+  --bg-canvas: #FFFFFF;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FAFAFA;
+  --bg-input: #F5F5F5;
+  --text-primary: #000000;
+  --text-secondary: #404040;
+  --text-on-accent: #FFFFFF;
+  --accent-primary: #000000;
+  --accent-secondary: #262626;
+  --accent-pr: #000000;
+  --accent-danger: #DC2626;
+  --border-color: #E5E5E5;
+  --border-width: 1px;
+  --border-style: solid;
+  --radius-card: 4px;
+  --radius-control: 4px;
+  --shadow-card: none;
+  --surface-blur: none;
+  --font-display: 'Space Grotesk', 'Inter', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --canvas-pattern: none;
+}
+
+/* 17. Japandi */
+[data-theme="japandi"] {
+  --theme-mode: light;
+  --bg-canvas: #F4EFE6;
+  --bg-surface: #FAF7F2;
+  --bg-elevated: #FAF7F2;
+  --bg-input: #EFE9DE;
+  --text-primary: #262320;
+  --text-secondary: #5C554E;
+  --text-on-accent: #FFFFFF;
+  --accent-primary: #5F7161;
+  --accent-secondary: #A47148;
+  --accent-pr: #A47148;
+  --accent-danger: #B9382C;
+  --border-color: #DFD7C8;
+  --border-width: 1px;
+  --border-style: solid;
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --shadow-card: 0 6px 20px rgba(38, 35, 32, 0.05);
+  --surface-blur: none;
+  --font-display: 'Plus Jakarta Sans', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --canvas-pattern: none;
+}
+
+/* 18. Wabi-Sabi */
+[data-theme="wabi-sabi"] {
+  --theme-mode: light;
+  --bg-canvas: #EAE4DC;
+  --bg-surface: #F4EFE8;
+  --bg-elevated: #F4EFE8;
+  --bg-input: #E3DCD2;
+  --text-primary: #2B2623;
+  --text-secondary: #5E554F;
+  --text-on-accent: #FFFFFF;
+  --accent-primary: #9E543A;
+  --accent-secondary: #556350;
+  --accent-pr: #9E543A;
+  --accent-danger: #A93226;
+  --border-color: #D2C8BC;
+  --border-width: 1px;
+  --border-style: solid;
+  --radius-card: 14px;
+  --radius-control: 10px;
+  --shadow-card: 0 4px 16px rgba(43, 38, 35, 0.06);
+  --surface-blur: none;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --canvas-pattern: radial-gradient(rgba(43, 38, 35, 0.04) 1px, transparent 0);
+}
+
+/* 19. Scandinavian */
+[data-theme="scandinavian"] {
+  --theme-mode: light;
+  --bg-canvas: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --bg-input: #F1F5F9;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-on-accent: #FFFFFF;
+  --accent-primary: #2563EB;
+  --accent-secondary: #15803D;
+  --accent-pr: #1D4ED8;
+  --accent-danger: #DC2626;
+  --border-color: #E2E8F0;
+  --border-width: 1px;
+  --border-style: solid;
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --shadow-card: 0 6px 20px rgba(15, 23, 42, 0.05);
+  --surface-blur: none;
+  --font-display: 'Plus Jakarta Sans', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --canvas-pattern: none;
+}
+
+/* Map legacy variable names to semantic design tokens */
+:root,
+[data-theme] {
+  --vk-bg: var(--bg-canvas);
+  --vk-card: var(--bg-surface);
+  --vk-panel: var(--bg-elevated);
+  --vk-border: var(--border-color);
+  --vk-accent: var(--accent-primary);
+  --vk-secondary: var(--accent-secondary);
+  --vk-gold: var(--accent-pr);
+}

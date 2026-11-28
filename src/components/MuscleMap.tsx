@@ -35,26 +35,26 @@ export const MuscleMap: React.FC<MuscleMapProps> = ({
   const isSecondary = (m: string) => !isPrimary(m) && secondaries.includes(m.toLowerCase());
 
   const getFill = (m: string) => {
-    if (isPrimary(m)) return 'var(--vk-accent, #C6FF00)';
-    if (isSecondary(m)) return 'var(--vk-secondary, #00E5FF)';
+    if (isPrimary(m)) return 'var(--accent-primary, #C6FF00)';
+    if (isSecondary(m)) return 'var(--accent-secondary, #00E5FF)';
     return '#1E2536';
   };
 
   const getStroke = (m: string) => {
-    if (isPrimary(m)) return '#FFFFFF';
-    if (isSecondary(m)) return 'var(--vk-secondary, #00E5FF)';
-    return '#3B465E';
+    if (isPrimary(m)) return 'var(--text-primary, #FFFFFF)';
+    if (isSecondary(m)) return 'var(--accent-secondary, #00E5FF)';
+    return '#475569';
   };
 
   const getOpacity = (m: string) => {
     if (isPrimary(m)) return 0.96;
-    if (isSecondary(m)) return 0.68;
-    return 0.92;
+    if (isSecondary(m)) return 0.72;
+    return 0.90;
   };
 
   const getFilter = (m: string) => {
-    if (isPrimary(m)) return 'drop-shadow(0 0 7px rgba(198,255,0,0.68))';
-    if (isSecondary(m)) return 'drop-shadow(0 0 5px rgba(0,229,255,0.48))';
+    if (isPrimary(m)) return 'drop-shadow(0 0 6px rgba(0,0,0,0.35))';
+    if (isSecondary(m)) return 'drop-shadow(0 0 4px rgba(0,0,0,0.25))';
     return 'none';
   };
 

@@ -235,7 +235,7 @@ export const WorkoutLogger: React.FC = () => {
       try {
         const dataUrl = await toPng(flexCardRef.current, { cacheBust: true });
         const link = document.createElement('a');
-        link.download = `viktry-flex-story-${new Date().toISOString().split('T')[0]}.png`;
+        link.download = `vijtry-flex-story-${new Date().toISOString().split('T')[0]}.png`;
         link.href = dataUrl;
         link.click();
       } catch (err) {
@@ -491,7 +491,7 @@ export const WorkoutLogger: React.FC = () => {
           {/* 2-Tap Post-Workout Muscle Check-In */}
           <div className="p-5 rounded-2xl bg-white/5 border border-white/10 text-left space-y-4">
             <p className="text-xs font-extrabold uppercase tracking-wider text-[#C6FF00]">
-              Post-Workout Muscle Feedback (Included in VIKTRY AI Coach Export)
+              Post-Workout Muscle Feedback (Included in VIJTRY AI Coach Export)
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -595,9 +595,9 @@ export const WorkoutLogger: React.FC = () => {
 
                 <div className="flex items-center justify-between pt-4 border-t border-white/10">
                   <span className="text-[10px] font-bold text-slate-300 tracking-wider">
-                    TRAINED WITH VIKTRY
+                    TRAINED WITH VIJTRY
                   </span>
-                  <span className="text-[10px] font-mono text-[#C6FF00]">100% FREE OS</span>
+                  <span className="text-[10px] font-mono text-[#C6FF00]">OWN THE REP</span>
                 </div>
               </div>
 
@@ -715,10 +715,10 @@ export const WorkoutLogger: React.FC = () => {
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div>
                     <div className="text-xs font-bold text-[#C6FF00]">
-                      Active Split Template: {SPLIT_TEMPLATES[activeTemplateId]?.name || 'VIKTRY 6-Day Hypertrophy'}
+                      Active Split Template: {SPLIT_TEMPLATES[activeTemplateId]?.name || 'VIJTRY 6-Day Hypertrophy'}
                     </div>
                     <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-0.5">
-                      Workout Week Plan & Human Muscle Maps
+                      Workout Week Plan &amp; Human Muscle Maps
                     </h2>
                     <p className="text-xs sm:text-sm text-slate-400 mt-1">
                       Expand any day to inspect live looping exercise GIFs, realistic human muscle maps, or switch split templates.
@@ -736,14 +736,14 @@ export const WorkoutLogger: React.FC = () => {
                       Switch / Browse Templates
                     </button>
 
-                    {activeTemplateId !== 'viktry-6day' && (
+                    {activeTemplateId !== 'vijtry-6day' && (
                       <button
                         type="button"
-                        onClick={() => applySplitTemplate('viktry-6day')}
+                        onClick={() => applySplitTemplate('vijtry-6day')}
                         className="min-h-[44px] px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-[#FFB800]/20 border border-[#FFB800]/40 text-[#FFB800] flex items-center gap-1.5 transition"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
-                        Reset to VIKTRY Default
+                        Reset to VIJTRY Default
                       </button>
                     )}
 
@@ -771,15 +771,15 @@ export const WorkoutLogger: React.FC = () => {
                           Proven Starter Split Templates
                         </h3>
                         <p className="text-xs text-slate-400">
-                          Tap any template to load it immediately. You can always reset to VIKTRY&apos;s 6-Day Default in 1 tap.
+                          Tap any template to load it immediately. You can always reset to VIJTRY&apos;s 6-Day Default in 1 tap.
                         </p>
                       </div>
                       <button
                         type="button"
-                        onClick={() => applySplitTemplate('viktry-6day')}
+                        onClick={() => applySplitTemplate('vijtry-6day')}
                         className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-[#C6FF00]"
                       >
-                        Reset to VIKTRY Default
+                        Reset to VIJTRY Default
                       </button>
                     </div>
 
@@ -2015,7 +2015,7 @@ export const WorkoutLogger: React.FC = () => {
 
           <div>
             <span className="text-xs font-bold uppercase tracking-widest text-[#00E5FF]">
-              VIKTRY Cardio Endurance Pillar
+              VIJTRY Cardio Endurance Pillar
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
               30-Minute Cardio Session
