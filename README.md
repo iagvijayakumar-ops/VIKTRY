@@ -3,6 +3,9 @@
 > **Elite Hypertrophy, Cardio & Recovery Intelligence for Vijayakumar**  
 > *100% Free Forever • Zero Paywalls • Standalone PWA & Android App Ready*
 
+##https://viktry.vercel.app/
+>>click the link above to access
+
 ---
 
 ## 🚀 Overview
