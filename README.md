@@ -105,4 +105,4 @@ npm run mobile:android
 ```
 
 ---
-*© 2026 VIKTRY • Engineered for Vijayakumar.*
+*© 2026 VIKTRY • Engineered by Vijayakumar.*
