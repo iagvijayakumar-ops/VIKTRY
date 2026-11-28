@@ -22,6 +22,16 @@ export type Equipment =
   | 'EZ-Bar' 
   | 'Other';
 
+export type ThemePreset =
+  | 'obsidian-volt'
+  | 'liquid-obsidian'
+  | 'solar-crimson'
+  | 'amoled-stealth';
+
+export type EffortScale = 'RPE' | 'RIR';
+
+export type ProgressionModel = 'double' | 'linear';
+
 export interface Exercise {
   id: string;
   name: string;
@@ -57,7 +67,11 @@ export interface WorkoutDay {
   exercises: ProgramExercise[];
 }
 
-export type SetType = 'W' | 'N' | 'D' | 'F' | 'RP'; // Warmup, Normal, Drop, Failure, Rest-Pause
+// W=Warm-up, N=Working, D=Drop Set, F=To Failure, RP=Rest-Pause, MYO=Myo-Reps, P=Partials
+export type SetType = 'W' | 'N' | 'D' | 'F' | 'RP' | 'MYO' | 'P';
+
+export type LoadModifier = 'standard' | 'weighted' | 'assisted';
+export type FormQuality = 'Clean' | 'Grind' | 'Form Breakdown' | 'Joint Tight/Pain';
 
 export interface WorkoutSetLog {
   id: string;
@@ -66,7 +80,17 @@ export interface WorkoutSetLog {
   weight: number; // in kg or lbs
   reps: number;
   durationSec?: number; // for time-based like plank
-  rpe?: number;
+  rpe?: number; // 6.0 - 10.0
+  rir?: number; // 5 - 0 Reps in Reserve
+  tempo?: string; // E-P-C-T e.g. '3-1-1-0'
+  actualRestSec?: number; // auto-populated or manual
+  sideMode?: 'bilateral' | 'unilateral';
+  leftReps?: number;
+  rightReps?: number;
+  loadModifier?: LoadModifier;
+  gripStance?: string; // Standard, Wide, Close, Neutral, Paused, Slow Eccentric
+  formQuality?: FormQuality;
+  setNote?: string;
   completed: boolean;
   previousWeight?: number;
   previousReps?: number;
@@ -79,6 +103,7 @@ export interface WorkoutExerciseLog {
   muscleGroup: MuscleGroup;
   sets: WorkoutSetLog[];
   supersetGroupId?: string;
+  progressionModel?: ProgressionModel;
   skipped: boolean;
   notes?: string;
 }
@@ -132,6 +157,20 @@ export interface BodyMetric {
   readinessScore: number; // 1 to 5
   hydrationMl: number;
   notes?: string;
+}
+
+export interface BodyMeasurementLog {
+  id: string;
+  date: string; // YYYY-MM-DD
+  chestCm: number;
+  waistCm: number;
+  shouldersCm: number;
+  leftArmCm: number;
+  rightArmCm: number;
+  leftThighCm: number;
+  rightThighCm: number;
+  calvesCm: number;
+  note?: string;
 }
 
 export interface ProgressPhoto {

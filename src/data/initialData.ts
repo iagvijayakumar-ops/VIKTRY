@@ -1,11 +1,12 @@
 import { Exercise, WorkoutDay, UserProfile, WorkoutSession, CardioSession, BodyMetric } from '../types/forma';
 
 export const INITIAL_USER_PROFILE: UserProfile = {
-  id: 'forma-user-01',
-  displayName: 'Alex Mercer',
-  email: 'alex.mercer@forma.fit',
-  avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop',
-  age: 28,
+  id: 'viktry-user-01',
+  displayName: 'Vijayakumar',
+  email: 'iagvijayakumar@gmail.com',
+  avatarUrl:
+    'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none"><rect width="120" height="120" rx="28" fill="%230B0E17"/><path d="M24 28L60 96L96 28H78L60 64L42 28H24Z" fill="%23C6FF00"/><path d="M49 28L60 50L71 28H49Z" fill="%2300E5FF"/></svg>',
+  age: 26,
   heightCm: 178,
   startingWeightKg: 78.5,
   fitnessLevel: 'Intermediate',

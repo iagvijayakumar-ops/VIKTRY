@@ -1,16 +1,28 @@
 import React, { useEffect } from 'react';
 import { useFormaStore, NavTab } from '../store/formaStore';
-import { Dumbbell, LayoutDashboard, BookOpen, TrendingUp, User, Timer, Flame, Bell } from 'lucide-react';
+import {
+  Dumbbell,
+  LayoutDashboard,
+  BookOpen,
+  TrendingUp,
+  User,
+  Timer,
+  HelpCircle,
+  X
+} from 'lucide-react';
 import { PWAInstallButton } from './PWAInstallButton';
+import { ViktryLogo } from './ViktryLogo';
 
 export const Navbar: React.FC = () => {
-  const { 
-    activeTab, 
-    setActiveTab, 
-    activeWorkout, 
-    activeCardio, 
-    restTimer, 
-    tickRestTimer 
+  const {
+    activeTab,
+    setActiveTab,
+    activeWorkout,
+    activeCardio,
+    restTimer,
+    tickRestTimer,
+    adjustRestTimer,
+    stopRestTimer
   } = useFormaStore();
 
   // Rest Timer countdown ticker
@@ -23,126 +35,161 @@ export const Navbar: React.FC = () => {
   }, [restTimer.isActive, tickRestTimer]);
 
   const navItems: { id: NavTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
+    { id: 'dashboard', label: 'Home', icon: <LayoutDashboard className="w-4 h-4" /> },
     { id: 'workout', label: 'Workout', icon: <Dumbbell className="w-4 h-4" /> },
     { id: 'library', label: 'Library', icon: <BookOpen className="w-4 h-4" /> },
     { id: 'progress', label: 'Progress', icon: <TrendingUp className="w-4 h-4" /> },
-    { id: 'profile', label: 'Profile', icon: <User className="w-4 h-4" /> },
+    { id: 'guide', label: 'How to Use', icon: <HelpCircle className="w-4 h-4" /> },
+    { id: 'profile', label: 'Profile', icon: <User className="w-4 h-4" /> }
   ];
 
   return (
     <>
-      {/* Top Bar Contract (Desktop & Tablet) */}
-      <header className="sticky top-0 z-40 hidden md:flex items-center justify-between gap-8 px-8 py-4 bg-[#08090C]/80 backdrop-blur-xl border-b border-white/10">
-        {/* Zone 1: Wordmark */}
-        <div 
+      {/* Desktop Top Bar Contract (3 zones separated by gap-8) */}
+      <header className="sticky top-0 z-40 hidden md:flex items-center justify-between gap-8 px-8 py-3.5 bg-black/80 backdrop-blur-xl border-b border-white/10">
+        {/* Zone 1: Brand Wordmark */}
+        <button
+          type="button"
           onClick={() => setActiveTab('dashboard')}
-          className="flex items-center gap-3 cursor-pointer shrink-0"
+          className="cursor-pointer shrink-0 text-left"
         >
-          <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-rose-700 to-rose-950 text-white font-black shadow-lg shadow-rose-950/50">
-            F
-          </div>
-          <span className="text-xl font-bold tracking-tight text-white">
-            FORMA
-          </span>
-        </div>
+          <ViktryLogo size="md" />
+        </button>
 
-        {/* Zone 2: Navigation Links */}
-        <nav className="flex items-center gap-1 bg-white/5 p-1 rounded-full border border-white/10">
+        {/* Zone 2: Clean Single-Line Nav Links */}
+        <nav className="flex items-center gap-6">
           {navItems.map((item) => {
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
+                type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`flex items-center gap-2 px-5 py-2 rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
-                  isActive 
-                    ? 'bg-rose-800 text-white shadow-md shadow-rose-900/40' 
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                className={`min-h-[40px] flex items-center gap-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 border-b-2 py-1 ${
+                  isActive
+                    ? 'text-white border-[#C6FF00]'
+                    : 'text-slate-400 border-transparent hover:text-white'
                 }`}
               >
-                {item.icon}
                 {item.label}
               </button>
             );
           })}
         </nav>
 
-        {/* Zone 3: Primary Action / Install */}
-        <div className="flex items-center gap-4 shrink-0">
-          <PWAInstallButton />
-          
-          <button 
+        {/* Zone 3: 1 Primary Action */}
+        <div className="flex items-center gap-3 shrink-0">
+          <button
+            type="button"
             onClick={() => setActiveTab('workout')}
-            className="flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 px-4 py-2 text-xs font-medium text-rose-300 transition"
+            className="min-h-[40px] px-4 py-2 rounded-xl bg-[#C6FF00] text-black text-xs font-extrabold whitespace-nowrap shrink-0 hover:opacity-90 transition"
           >
-            <Flame className="w-3.5 h-3.5 text-rose-500" />
-            <span>Today's Split</span>
+            Start Workout
           </button>
         </div>
       </header>
 
-      {/* Persistent Dynamic Island Pill (Active Session or Rest Timer) */}
+      {/* Mobile Compact Sticky Top App Bar (52px height — <=15% total sticky cap) */}
+      <header className="sticky top-0 z-40 flex md:hidden items-center justify-between px-4 h-13 bg-black/85 backdrop-blur-xl border-b border-white/10">
+        <button
+          type="button"
+          onClick={() => setActiveTab('dashboard')}
+          className="flex items-center gap-2 min-h-[44px]"
+        >
+          <ViktryLogo size="sm" />
+        </button>
+
+        <div className="flex items-center gap-2">
+          <PWAInstallButton />
+          <button
+            type="button"
+            onClick={() => setActiveTab('guide')}
+            className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition whitespace-nowrap ${
+              activeTab === 'guide'
+                ? 'bg-[#C6FF00] text-black border-[#C6FF00]'
+                : 'bg-white/5 text-slate-300 border-white/10'
+            }`}
+          >
+            How to Use
+          </button>
+        </div>
+      </header>
+
+      {/* Persistent Dynamic Island Pill (Active Session or Rest Timer with -15s / +30s / Skip) */}
       {(activeWorkout || activeCardio || restTimer.isActive) && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-4 rounded-full glass-panel px-5 py-2.5 shadow-2xl border border-rose-500/30 animate-fade-in">
+        <div className="fixed top-14 md:top-16 left-1/2 -translate-x-1/2 z-50 flex flex-wrap items-center justify-center gap-3 rounded-2xl glass-panel px-4 py-2 shadow-2xl border border-[#C6FF00]/40 max-w-[95vw]">
           {activeWorkout && (
-            <div 
+            <button
+              type="button"
               onClick={() => setActiveTab('workout')}
-              className="flex items-center gap-3 cursor-pointer"
+              className="flex items-center gap-2 text-xs font-bold text-white whitespace-nowrap"
             >
-              <div className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping" />
-              <span className="text-xs font-bold text-white">Active Lift: {activeWorkout.splitTitle}</span>
-            </div>
+              <span className="text-[#C6FF00]">●</span>
+              <span>Active: {activeWorkout.splitTitle}</span>
+            </button>
           )}
 
           {activeCardio && (
-            <div 
+            <button
+              type="button"
               onClick={() => setActiveTab('workout')}
-              className="flex items-center gap-3 cursor-pointer"
+              className="flex items-center gap-2 text-xs font-bold text-[#00E5FF] whitespace-nowrap"
             >
-              <div className="w-2.5 h-2.5 rounded-full bg-blue-500 animate-ping" />
-              <span className="text-xs font-bold text-white">Active Cardio: {activeCardio.modality}</span>
-            </div>
+              <span>Cardio: {activeCardio.modality}</span>
+            </button>
           )}
 
           {restTimer.isActive && (
-            <div className="flex items-center gap-2 border-l border-white/15 pl-4">
-              <Timer className="w-4 h-4 text-amber-400 animate-spin" />
-              <span className="text-xs font-mono font-bold text-amber-300 tabular-nums">
-                Rest: {Math.floor(restTimer.secondsRemaining / 60)}:{(restTimer.secondsRemaining % 60).toString().padStart(2, '0')}
+            <div className="flex items-center gap-2 pl-2 border-l border-white/15">
+              <Timer className="w-4 h-4 text-[#C6FF00]" />
+              <span className="text-xs font-mono font-extrabold text-[#C6FF00] tabular-nums">
+                {Math.floor(restTimer.secondsRemaining / 60)}:
+                {(restTimer.secondsRemaining % 60).toString().padStart(2, '0')}
               </span>
+              <button
+                type="button"
+                onClick={() => adjustRestTimer(-15)}
+                className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] font-mono font-bold text-white"
+              >
+                -15s
+              </button>
+              <button
+                type="button"
+                onClick={() => adjustRestTimer(30)}
+                className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] font-mono font-bold text-white"
+              >
+                +30s
+              </button>
+              <button
+                type="button"
+                onClick={stopRestTimer}
+                className="p-1 rounded bg-white/10 hover:bg-rose-500/30 text-slate-300 hover:text-white"
+                title="Skip Rest"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
             </div>
           )}
         </div>
       )}
 
-      {/* Mobile Header Wordmark */}
-      <header className="sticky top-0 z-40 flex md:hidden items-center justify-between px-5 py-3.5 bg-[#08090C]/90 backdrop-blur-xl border-b border-white/10">
-        <div className="flex items-center gap-2.5">
-          <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-rose-700 to-rose-950 text-white font-black">
-            F
-          </div>
-          <span className="text-lg font-bold text-white">FORMA</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <PWAInstallButton />
-        </div>
-      </header>
-
-      {/* Mobile Floating Bottom Pill Dock */}
-      <nav className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex md:hidden items-center justify-around w-[90%] max-w-md glass-pill py-2 px-3 shadow-2xl border border-white/15 rounded-full">
+      {/* Mobile Fixed Bottom Thumb-Zone Navigation Bar (64px height, 44x44px hitboxes) */}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 grid md:hidden grid-cols-6 items-center h-16 px-1 bg-black/92 backdrop-blur-xl border-t border-white/15">
         {navItems.map((item) => {
           const isActive = activeTab === item.id;
           return (
             <button
               key={item.id}
+              type="button"
               onClick={() => setActiveTab(item.id)}
-              className={`flex flex-col items-center gap-1 py-1 px-3 rounded-full transition-all ${
-                isActive ? 'text-rose-400 bg-white/10' : 'text-slate-400 hover:text-white'
+              className={`min-h-[48px] flex flex-col items-center justify-center gap-1 rounded-xl transition-colors ${
+                isActive ? 'text-[#C6FF00]' : 'text-slate-400 hover:text-white'
               }`}
             >
               {item.icon}
-              <span className="text-[10px] font-medium">{item.label}</span>
+              <span className="text-[10px] font-semibold tracking-tight whitespace-nowrap">
+                {item.label}
+              </span>
             </button>
           );
         })}

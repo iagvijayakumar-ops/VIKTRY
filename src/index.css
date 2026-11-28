@@ -1,44 +1,97 @@
 @import "tailwindcss";
 
+:root,
+[data-theme="obsidian-volt"] {
+  --vk-bg: #080A0F;
+  --vk-card: rgba(20, 24, 34, 0.72);
+  --vk-panel: rgba(14, 18, 26, 0.92);
+  --vk-border: rgba(255, 255, 255, 0.13);
+  --vk-accent: #C6FF00;
+  --vk-accent-glow: rgba(198, 255, 0, 0.25);
+  --vk-secondary: #00E5FF;
+  --vk-gold: #FFB800;
+}
+
+[data-theme="liquid-obsidian"] {
+  --vk-bg: #0A0B0E;
+  --vk-card: rgba(24, 27, 36, 0.75);
+  --vk-panel: rgba(16, 18, 24, 0.94);
+  --vk-border: rgba(255, 255, 255, 0.20);
+  --vk-accent: #3B82F6;
+  --vk-accent-glow: rgba(59, 130, 246, 0.28);
+  --vk-secondary: #38BDF8;
+  --vk-gold: #F59E0B;
+}
+
+[data-theme="solar-crimson"] {
+  --vk-bg: #0B080A;
+  --vk-card: rgba(28, 18, 24, 0.74);
+  --vk-panel: rgba(20, 12, 16, 0.94);
+  --vk-border: rgba(255, 59, 92, 0.22);
+  --vk-accent: #FF3B5C;
+  --vk-accent-glow: rgba(255, 59, 92, 0.28);
+  --vk-secondary: #FFB800;
+  --vk-gold: #C6FF00;
+}
+
+[data-theme="amoled-stealth"] {
+  --vk-bg: #000000;
+  --vk-card: rgba(10, 10, 12, 0.92);
+  --vk-panel: rgba(5, 5, 7, 0.98);
+  --vk-border: rgba(255, 255, 255, 0.16);
+  --vk-accent: #C6FF00;
+  --vk-accent-glow: rgba(198, 255, 0, 0.20);
+  --vk-secondary: #00E5FF;
+  --vk-gold: #FFB800;
+}
+
 @layer base {
   body {
-    background-color: #090B10;
+    background-color: var(--vk-bg, #080A0F);
     color: #F8FAFC;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', monospace;
   }
 }
 
+.vk-canvas {
+  background-color: var(--vk-bg, #080A0F);
+}
+
 .glass-card {
-  background: rgba(22, 26, 36, 0.62);
+  background: var(--vk-card, rgba(20, 24, 34, 0.72));
   backdrop-filter: blur(22px) saturate(180%);
   -webkit-backdrop-filter: blur(22px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--vk-border, rgba(255, 255, 255, 0.13));
   box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
 }
 
 .glass-panel {
-  background: rgba(16, 20, 28, 0.85);
+  background: var(--vk-panel, rgba(14, 18, 26, 0.92));
   backdrop-filter: blur(32px) saturate(190%);
   -webkit-backdrop-filter: blur(32px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid var(--vk-border, rgba(255, 255, 255, 0.18));
   box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.75);
 }
 
 .glass-pill {
-  background: rgba(26, 32, 44, 0.90);
+  background: var(--vk-panel, rgba(22, 27, 38, 0.92));
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.20);
+  border: 1px solid var(--vk-border, rgba(255, 255, 255, 0.20));
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Electric Volt Accent Glow */
 .volt-glow {
-  box-shadow: 0 0 25px rgba(198, 255, 0, 0.25);
+  box-shadow: 0 0 24px var(--vk-accent-glow, rgba(198, 255, 0, 0.25));
 }
 
 /* Custom Scrollbar */
@@ -47,12 +100,12 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(9, 11, 16, 0.8);
+  background: rgba(8, 10, 15, 0.8);
 }
 ::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.2);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(198, 255, 0, 0.5);
+  background: var(--vk-accent, #C6FF00);
 }

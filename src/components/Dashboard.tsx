@@ -1,46 +1,58 @@
 import React, { useState } from 'react';
 import { SetType } from '../types/forma';
 import { useFormaStore } from '../store/formaStore';
-import { 
-  Flame, 
-  Droplet, 
-  Activity, 
+import {
+  Flame,
+  Droplet,
+  Activity,
   Play,
   Scale,
   Edit3,
-  ShieldAlert
+  ShieldAlert,
+  ShieldCheck,
+  HelpCircle
 } from 'lucide-react';
 import { ExerciseGifCard } from './ExerciseGifCard';
 import { MuscleMap } from './MuscleMap';
 
 export const Dashboard: React.FC = () => {
-  const { 
-    profile, 
-    workoutDays, 
-    workoutSessions, 
-    cardioSessions, 
+  const {
+    profile,
+    workoutDays,
+    workoutSessions,
+    cardioSessions,
     bodyWeightLogs,
     dailyHabits,
-    setActiveTab, 
-    startWorkout, 
+    setActiveTab,
+    startWorkout,
     startCardio,
     logBodyWeight,
     logHabit,
     exercises,
-    isDeloadWeek
+    isDeloadWeek,
+    streakShieldDates,
+    toggleStreakShield
   } = useFormaStore();
 
   const todayStr = new Date().toISOString().split('T')[0];
   const todayWeightLog = bodyWeightLogs.find((l) => l.date === todayStr);
-  const latestWeight = todayWeightLog ? todayWeightLog.weightKg : (bodyWeightLogs[bodyWeightLogs.length - 1]?.weightKg || profile.startingWeightKg);
+  const latestWeight = todayWeightLog
+    ? todayWeightLog.weightKg
+    : bodyWeightLogs[bodyWeightLogs.length - 1]?.weightKg || profile.startingWeightKg;
 
   const [weightInput, setWeightInput] = useState(latestWeight);
   const [isEditingWeight, setIsEditingWeight] = useState(!todayWeightLog);
 
-  const todayHabit = dailyHabits[todayStr] || { date: todayStr, waterMl: 2250, proteinG: 130, sleepHours: 7.5 };
+  const todayHabit = dailyHabits[todayStr] || {
+    date: todayStr,
+    waterMl: 2250,
+    proteinG: 130,
+    sleepHours: 7.5
+  };
 
   const todayName = new Date().toLocaleDateString('en-US', { weekday: 'long' }) as any;
   const todayWorkoutDay = workoutDays.find((d) => d.dayOfWeek === todayName) || workoutDays[1];
+  const isTodayShielded = streakShieldDates.includes(todayStr);
 
   // Dynamically compute Primary & Secondary muscles for today's workout
   const primarySet = new Set<string>();
@@ -52,12 +64,18 @@ export const Dashboard: React.FC = () => {
       (meta.secondaryMuscles || []).forEach((s) => secondarySet.add(s));
     }
   });
-  const primaryMusclesToday = primarySet.size > 0 ? Array.from(primarySet) : ['Chest', 'Triceps'];
+  const primaryMusclesToday =
+    primarySet.size > 0 ? Array.from(primarySet) : ['Chest', 'Triceps'];
   const secondaryMusclesToday = Array.from(secondarySet).filter((s) => !primarySet.has(s));
 
   const todayCardioSessions = cardioSessions.filter((c) => c.date === todayStr);
-  const todayCardioMin = Math.round(todayCardioSessions.reduce((acc, c) => acc + c.durationSeconds, 0) / 60);
-  const cardioPct = Math.min(100, Math.round((todayCardioMin / profile.dailyCardioTargetMinutes) * 100));
+  const todayCardioMin = Math.round(
+    todayCardioSessions.reduce((acc, c) => acc + c.durationSeconds, 0) / 60
+  );
+  const cardioPct = Math.min(
+    100,
+    Math.round((todayCardioMin / profile.dailyCardioTargetMinutes) * 100)
+  );
 
   const lifetimeTonnage = workoutSessions.reduce((acc, s) => acc + s.totalVolume, 138600);
   const relativeBench = Number((85 / (latestWeight || 78)).toFixed(2));
@@ -88,7 +106,9 @@ export const Dashboard: React.FC = () => {
           type: (sIdx === 0 ? 'W' : 'N') as SetType,
           weight: baseWeight,
           reps: 10,
-          completed: false
+          completed: false,
+          previousWeight: 67.5,
+          previousReps: 10
         }))
       };
     });
@@ -97,47 +117,83 @@ export const Dashboard: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8 pb-24 max-w-7xl mx-auto px-4 sm:px-6 pt-6">
-      {/* Hero Greeting & Profile Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 glass-card p-6 sm:p-8 rounded-3xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#C6FF00]/10 rounded-full blur-[100px] pointer-events-none" />
-        <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-[#00E5FF]/10 rounded-full blur-[100px] pointer-events-none" />
-
-        <div className="flex items-center gap-5 relative z-10">
-          <img 
-            src={profile.avatarUrl} 
-            alt={profile.displayName} 
-            className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-white/20 shadow-xl"
+    <div className="space-y-6 sm:space-y-8 pb-24 max-w-7xl mx-auto px-4 sm:px-6 pt-5">
+      {/* Hero Greeting & Streak Shield Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 glass-card p-6 sm:p-8 rounded-3xl relative overflow-hidden">
+        <div className="flex items-center gap-4 sm:gap-5 relative z-10">
+          <img
+            src={profile.avatarUrl}
+            alt={profile.displayName}
+            referrerPolicy="no-referrer"
+            className="w-14 h-14 sm:w-18 sm:h-18 rounded-2xl object-cover border border-white/20 shadow-xl shrink-0"
           />
           <div>
-            <div className="flex items-center gap-3 flex-wrap">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#C6FF00]">Athletic OS Active</span>
-              <span className="flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#C6FF00]/15 border border-[#C6FF00]/30 text-[#C6FF00] text-xs font-semibold">
-                <Flame className="w-3.5 h-3.5 fill-[#C6FF00]" />
-                5 Day Streak
+            <div className="flex items-center gap-2 text-xs text-slate-400 flex-wrap">
+              <span className="font-bold text-[#C6FF00]">VIKTRY Command Center</span>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1 text-white font-semibold">
+                <Flame className="w-3.5 h-3.5 text-[#C6FF00]" />
+                {5 + streakShieldDates.length} Day Protected Streak
               </span>
               {isDeloadWeek && (
-                <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#00E5FF]/20 border border-[#00E5FF]/40 text-[#00E5FF] text-xs font-black">
-                  <ShieldAlert className="w-3.5 h-3.5" /> Deload Week Active
-                </span>
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="text-[#00E5FF] font-bold">Deload Week Active</span>
+                </>
+              )}
+              {isTodayShielded && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="text-[#FFB800] font-bold">Streak Shield Active Today</span>
+                </>
               )}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white mt-1">
+
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
               Welcome back, {profile.displayName}
             </h1>
-            <p className="text-sm text-slate-400 mt-0.5">
-              Goal: <strong className="text-white">{profile.primaryGoal}</strong> · Relative Bench: <strong className="text-[#C6FF00] tabular-nums">{relativeBench}× BW</strong> · Lifetime Tonnage: <strong className="text-[#00E5FF] tabular-nums">{lifetimeTonnage.toLocaleString()} kg</strong>
+            <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
+              Goal: <strong className="text-white">{profile.primaryGoal}</strong> · Relative Bench:{' '}
+              <strong className="text-[#C6FF00] tabular-nums">{relativeBench}× BW</strong> · Lifetime Tonnage:{' '}
+              <strong className="text-[#00E5FF] tabular-nums">
+                {lifetimeTonnage.toLocaleString()} kg
+              </strong>
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 relative z-10">
+        {/* Quick Actions: Streak Shield, How to Use, Start Cardio */}
+        <div className="flex flex-wrap items-center gap-2.5 relative z-10">
           <button
+            type="button"
+            onClick={() => toggleStreakShield(todayStr)}
+            className={`min-h-[44px] px-4 py-2.5 rounded-2xl text-xs font-bold border flex items-center gap-2 transition ${
+              isTodayShielded
+                ? 'bg-[#FFB800]/20 border-[#FFB800] text-[#FFB800]'
+                : 'bg-white/5 hover:bg-white/10 border-white/10 text-slate-300'
+            }`}
+            title="Protect your training streak when sick or traveling"
+          >
+            <ShieldCheck className="w-4 h-4" />
+            {isTodayShielded ? 'Streak Shield: ON' : 'Streak Shield (Sick/Travel)'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('guide')}
+            className="min-h-[44px] px-4 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition"
+          >
+            <HelpCircle className="w-4 h-4 text-[#C6FF00]" />
+            How to Use
+          </button>
+
+          <button
+            type="button"
             onClick={() => {
               startCardio('Treadmill Walking');
               setActiveTab('workout');
             }}
-            className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-sm font-semibold text-white transition shadow-lg"
+            className="min-h-[44px] flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-white transition"
           >
             <Activity className="w-4 h-4 text-[#00E5FF]" />
             Start Cardio
@@ -145,145 +201,43 @@ export const Dashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* Daily Habits & Weight Quick Bar */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="glass-card p-6 rounded-3xl flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Daily Body Weight</span>
-            <Scale className="w-4 h-4 text-[#C6FF00]" />
-          </div>
-
-          <div className="my-4 flex items-center justify-between">
-            <div>
-              {isEditingWeight ? (
-                <div className="flex items-center gap-2">
-                  <input
-                    type="number"
-                    step="0.1"
-                    value={weightInput}
-                    onChange={(e) => setWeightInput(Number(e.target.value))}
-                    className="w-24 bg-white/10 border border-white/15 rounded-xl px-3 py-1.5 text-lg font-mono text-white"
-                  />
-                  <button onClick={handleSaveWeight} className="px-3 py-1.5 rounded-xl bg-[#C6FF00] text-black font-bold text-xs">Save</button>
-                </div>
-              ) : (
-                <div className="flex items-center gap-3">
-                  <p className="text-3xl font-black text-white tabular-nums">{latestWeight} <span className="text-sm font-normal text-slate-400">kg</span></p>
-                  <button onClick={() => setIsEditingWeight(true)} className="text-slate-400 hover:text-white p-1"><Edit3 className="w-4 h-4" /></button>
-                </div>
-              )}
-              <p className="text-xs text-emerald-400 mt-1">-0.3 kg vs 7-day avg</p>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <button
-                onClick={() => {
-                  const newW = Number((weightInput - 0.1).toFixed(1));
-                  setWeightInput(newW);
-                  logBodyWeight(newW, todayStr);
-                }}
-                className="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white font-bold hover:bg-white/10 transition"
-              >
-                -
-              </button>
-              <button
-                onClick={() => {
-                  const newW = Number((weightInput + 0.1).toFixed(1));
-                  setWeightInput(newW);
-                  logBodyWeight(newW, todayStr);
-                }}
-                className="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white font-bold hover:bg-white/10 transition"
-              >
-                +
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="glass-card p-6 rounded-3xl flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Hydration & Protein</span>
-            <Droplet className="w-4 h-4 text-[#00E5FF]" />
-          </div>
-
-          <div className="my-3 space-y-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-bold text-white tabular-nums">{todayHabit.waterMl} ml</p>
-                <p className="text-[11px] text-slate-400">Target: 3,000 ml</p>
-              </div>
-              <button onClick={() => logHabit(todayStr, { waterMl: todayHabit.waterMl + 250 })} className="px-3 py-1.5 rounded-xl bg-[#00E5FF]/20 hover:bg-[#00E5FF]/30 border border-[#00E5FF]/30 text-xs font-bold text-[#00E5FF] transition">+250ml</button>
-            </div>
-
-            <div className="flex items-center justify-between pt-2 border-t border-white/10">
-              <div>
-                <p className="text-sm font-bold text-white tabular-nums">{todayHabit.proteinG} g protein</p>
-                <p className="text-[11px] text-slate-400">Target: 160g</p>
-              </div>
-              <button onClick={() => logHabit(todayStr, { proteinG: todayHabit.proteinG + 25 })} className="px-3 py-1.5 rounded-xl bg-[#C6FF00]/20 hover:bg-[#C6FF00]/30 border border-[#C6FF00]/30 text-xs font-bold text-[#C6FF00] transition">+25g</button>
-            </div>
-          </div>
-        </div>
-
-        <div className="glass-card p-6 rounded-3xl flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Daily Cardio Pillar</span>
-            <Activity className="w-4 h-4 text-[#00E5FF]" />
-          </div>
-
-          <div className="my-2 flex items-center justify-between">
-            <div>
-              <p className="text-3xl font-black text-white tabular-nums">{todayCardioMin} <span className="text-sm font-normal text-slate-400">/ {profile.dailyCardioTargetMinutes} min</span></p>
-              <p className="text-xs text-[#00E5FF] mt-1">30-Min Daily Conditioning</p>
-            </div>
-
-            <div className="relative w-14 h-14 flex items-center justify-center">
-              <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                <path className="text-white/10" strokeWidth="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                <path className="text-[#00E5FF] transition-all duration-1000" strokeDasharray={`${cardioPct}, 100`} strokeWidth="3.5" strokeLinecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-              </svg>
-              <span className="absolute text-[11px] font-bold text-white tabular-nums">{cardioPct}%</span>
-            </div>
-          </div>
-
-          <button onClick={() => { startCardio('Treadmill Walking'); setActiveTab('workout'); }} className="w-full py-2 rounded-xl bg-[#00E5FF]/20 hover:bg-[#00E5FF]/30 border border-[#00E5FF]/30 text-xs font-semibold text-[#00E5FF] transition text-center">
-            Start Cardio Session
-          </button>
-        </div>
-      </div>
-
-      {/* Hero Action Card with Dynamic Primary/Secondary Muscle Map & Live Looping GIF Previews */}
-      <div className="glass-card p-8 rounded-3xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-[#C6FF00]/10 rounded-full blur-[120px] pointer-events-none" />
-
+      {/* Hero Today's Session Card with Realistic Human MuscleMap & Live Looping GIFs */}
+      <div className="glass-card p-6 sm:p-8 rounded-3xl relative overflow-hidden">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative z-10">
-          <div className="max-w-2xl">
-            <span className="px-3 py-1 rounded-full bg-[#C6FF00]/20 border border-[#C6FF00]/30 text-[#C6FF00] text-xs font-black uppercase tracking-wider">
-              TODAY'S SESSION · {todayName.toUpperCase()}
-            </span>
+          <div className="max-w-2xl space-y-3">
+            <div className="text-xs font-bold text-[#C6FF00] tracking-wide">
+              Today&apos;s Scheduled Session · {todayName}
+            </div>
 
-            <h2 className="text-3xl sm:text-4xl font-black text-white mt-4">
+            <h2 className="text-2xl sm:text-4xl font-extrabold text-white">
               {todayWorkoutDay.splitTitle}
             </h2>
-            <p className="text-slate-300 mt-2 text-sm leading-relaxed">
+            <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
               {todayWorkoutDay.description}
             </p>
 
             {!todayWorkoutDay.isRestDay && (
-              <div className="mt-6 flex flex-wrap gap-3">
+              <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {todayWorkoutDay.exercises.slice(0, 4).map((exItem, idx) => {
                   const meta = exercises.find((e) => e.id === exItem.exerciseId);
                   return (
-                    <div key={idx} className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/5 border border-white/10">
+                    <div
+                      key={idx}
+                      className="flex items-center gap-3 p-2.5 rounded-2xl bg-white/5 border border-white/10"
+                    >
                       <ExerciseGifCard
                         exerciseId={exItem.exerciseId}
                         customMediaUrl={meta?.localGif}
                         size="xs"
-                        className="w-11 h-11 rounded-lg shrink-0"
+                        className="w-12 h-12 rounded-xl shrink-0"
                       />
-                      <div>
-                        <p className="text-xs font-bold text-white line-clamp-1">{meta ? meta.name : 'Exercise'}</p>
-                        <p className="text-[10px] text-slate-400">{exItem.sets} × {exItem.repRange}</p>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-white truncate">
+                          {meta ? meta.name : 'Exercise'}
+                        </p>
+                        <p className="text-[11px] text-slate-400 font-mono tabular-nums">
+                          {exItem.sets} sets × {exItem.repRange} · {meta?.muscleGroup}
+                        </p>
                       </div>
                     </div>
                   );
@@ -292,22 +246,195 @@ export const Dashboard: React.FC = () => {
             )}
           </div>
 
-          {/* Interactive Muscle Map on Hero Card */}
-          <div className="flex flex-col sm:flex-row items-center gap-6">
-            <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
+          {/* Realistic Human Muscle Map & Primary Start Button */}
+          <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-5">
+            <div className="p-4 rounded-2xl bg-black/40 border border-white/10">
               <MuscleMap
                 primaryMuscle={primaryMusclesToday}
                 secondaryMuscles={secondaryMusclesToday}
+                size="md"
               />
             </div>
             <button
+              type="button"
               onClick={handleStartTodayWorkout}
-              className="flex items-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-[#C6FF00] to-[#99cc00] text-black font-black text-sm shadow-xl shadow-[#C6FF00]/25 hover:opacity-90 transition"
+              className="w-full sm:w-auto min-h-[52px] flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-[#C6FF00] text-black font-extrabold text-sm shadow-xl hover:opacity-95 active:scale-[0.99] transition"
             >
               <Play className="w-4 h-4 fill-black" />
               {todayWorkoutDay.isRestDay ? 'View Recovery Protocol' : 'Start Workout Session'}
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* Daily Body Weight, Hydration/Protein & 30-Min Cardio Pillar */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Daily Body Weight Card */}
+        <div className="glass-card p-6 rounded-3xl flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-400">Daily Body Weight</span>
+            <Scale className="w-4 h-4 text-[#C6FF00]" />
+          </div>
+
+          <div className="my-4 flex items-center justify-between gap-2">
+            <div>
+              {isEditingWeight ? (
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={weightInput}
+                    onChange={(e) => setWeightInput(Number(e.target.value))}
+                    className="w-24 min-h-[44px] bg-white/10 border border-white/15 rounded-xl px-3 py-1.5 text-lg font-mono text-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSaveWeight}
+                    className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-[#C6FF00] text-black font-bold text-xs"
+                  >
+                    Save
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2.5">
+                  <p className="text-3xl font-extrabold text-white tabular-nums">
+                    {latestWeight}{' '}
+                    <span className="text-sm font-normal text-slate-400">kg</span>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setIsEditingWeight(true)}
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-white"
+                  >
+                    <Edit3 className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+              <p className="text-xs text-emerald-400 mt-1">-0.3 kg vs 7-day moving avg</p>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  const newW = Number((weightInput - 0.1).toFixed(1));
+                  setWeightInput(newW);
+                  logBodyWeight(newW, todayStr);
+                }}
+                className="min-w-[44px] min-h-[44px] rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white font-bold hover:bg-white/10 transition"
+              >
+                -
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const newW = Number((weightInput + 0.1).toFixed(1));
+                  setWeightInput(newW);
+                  logBodyWeight(newW, todayStr);
+                }}
+                className="min-w-[44px] min-h-[44px] rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white font-bold hover:bg-white/10 transition"
+              >
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Hydration & Protein Card */}
+        <div className="glass-card p-6 rounded-3xl flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-400">Hydration & Protein</span>
+            <Droplet className="w-4 h-4 text-[#00E5FF]" />
+          </div>
+
+          <div className="my-3 space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-bold text-white tabular-nums">
+                  {todayHabit.waterMl} ml
+                </p>
+                <p className="text-[11px] text-slate-400">Target: 3,000 ml</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => logHabit(todayStr, { waterMl: todayHabit.waterMl + 250 })}
+                className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-[#00E5FF]/20 hover:bg-[#00E5FF]/30 border border-[#00E5FF]/30 text-xs font-bold text-[#00E5FF] transition"
+              >
+                +250 ml
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between pt-2 border-t border-white/10">
+              <div>
+                <p className="text-sm font-bold text-white tabular-nums">
+                  {todayHabit.proteinG} g protein
+                </p>
+                <p className="text-[11px] text-slate-400">Target: 160 g</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => logHabit(todayStr, { proteinG: todayHabit.proteinG + 25 })}
+                className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-[#C6FF00]/20 hover:bg-[#C6FF00]/30 border border-[#C6FF00]/30 text-xs font-bold text-[#C6FF00] transition"
+              >
+                +25 g
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Daily Cardio Pillar Card */}
+        <div className="glass-card p-6 rounded-3xl flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-400">Daily Cardio Pillar</span>
+            <Activity className="w-4 h-4 text-[#00E5FF]" />
+          </div>
+
+          <div className="my-2 flex items-center justify-between">
+            <div>
+              <p className="text-3xl font-extrabold text-white tabular-nums">
+                {todayCardioMin}{' '}
+                <span className="text-sm font-normal text-slate-400">
+                  / {profile.dailyCardioTargetMinutes} min
+                </span>
+              </p>
+              <p className="text-xs text-[#00E5FF] mt-1">30-Min Daily Conditioning</p>
+            </div>
+
+            <div className="relative w-14 h-14 flex items-center justify-center">
+              <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
+                <path
+                  className="text-white/10"
+                  strokeWidth="3.5"
+                  stroke="currentColor"
+                  fill="none"
+                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                />
+                <path
+                  className="text-[#00E5FF] transition-all duration-1000"
+                  strokeDasharray={`${cardioPct}, 100`}
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  stroke="currentColor"
+                  fill="none"
+                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                />
+              </svg>
+              <span className="absolute text-[11px] font-bold text-white tabular-nums">
+                {cardioPct}%
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              startCardio('Treadmill Walking');
+              setActiveTab('workout');
+            }}
+            className="w-full min-h-[44px] py-2 rounded-xl bg-[#00E5FF]/20 hover:bg-[#00E5FF]/30 border border-[#00E5FF]/30 text-xs font-bold text-[#00E5FF] transition text-center"
+          >
+            Start Cardio Session
+          </button>
         </div>
       </div>
     </div>

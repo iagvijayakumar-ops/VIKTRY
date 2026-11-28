@@ -11,7 +11,11 @@ import {
   WorkoutSetLog,
   CardioModality,
   Equipment,
-  ProgressPhoto
+  ProgressPhoto,
+  ThemePreset,
+  EffortScale,
+  ProgressionModel,
+  BodyMeasurementLog
 } from '../types/forma';
 import { 
   INITIAL_USER_PROFILE, 
@@ -23,7 +27,7 @@ import {
 } from '../data/initialData';
 import { getAllBundledExercises } from '../lib/exercise-media';
 
-export type NavTab = 'dashboard' | 'workout' | 'library' | 'progress' | 'profile';
+export type NavTab = 'dashboard' | 'workout' | 'library' | 'progress' | 'guide' | 'profile';
 
 export interface BodyWeightLog {
   id: string;
@@ -97,10 +101,123 @@ const INITIAL_PROGRESS_PHOTOS: ProgressPhoto[] = [
   }
 ];
 
+const INITIAL_BODY_MEASUREMENTS: BodyMeasurementLog[] = [
+  {
+    id: 'meas-1',
+    date: '2026-11-01',
+    chestCm: 102.0,
+    waistCm: 81.5,
+    shouldersCm: 121.0,
+    leftArmCm: 38.0,
+    rightArmCm: 38.2,
+    leftThighCm: 57.5,
+    rightThighCm: 57.8,
+    calvesCm: 38.5,
+    note: 'Week 1 Baseline'
+  },
+  {
+    id: 'meas-2',
+    date: '2026-11-15',
+    chestCm: 103.2,
+    waistCm: 80.6,
+    shouldersCm: 122.0,
+    leftArmCm: 38.5,
+    rightArmCm: 38.6,
+    leftThighCm: 58.0,
+    rightThighCm: 58.2,
+    calvesCm: 38.8,
+    note: 'Mid-Block Check'
+  },
+  {
+    id: 'meas-3',
+    date: '2026-11-28',
+    chestCm: 104.5,
+    waistCm: 79.8,
+    shouldersCm: 123.2,
+    leftArmCm: 39.1,
+    rightArmCm: 39.2,
+    leftThighCm: 58.8,
+    rightThighCm: 59.0,
+    calvesCm: 39.1,
+    note: 'Week 4 Recomp Check-in'
+  }
+];
+
+export const SPLIT_TEMPLATES: Record<
+  string,
+  { id: string; name: string; subtitle: string; days: WorkoutDay[] }
+> = {
+  'viktry-6day': {
+    id: 'viktry-6day',
+    name: 'VIKTRY 6-Day Hypertrophy (Default)',
+    subtitle: 'Monday Rest · Tue–Sun Chest/Tri, Back/Bi, Legs, Shoulders & Arms',
+    days: FORMA_WORKOUT_DAYS
+  },
+  'ppl-6day': {
+    id: 'ppl-6day',
+    name: 'Push / Pull / Legs (6-Day PPL)',
+    subtitle: 'Classic 2× weekly frequency Push, Pull, Legs rotation with Monday Rest',
+    days: FORMA_WORKOUT_DAYS.map((d) => {
+      if (d.dayOfWeek === 'Tuesday') return { ...d, splitTitle: 'Push A (Chest, Shoulders & Triceps)' };
+      if (d.dayOfWeek === 'Wednesday') return { ...d, splitTitle: 'Pull A (Back, Rear Delts & Biceps)' };
+      if (d.dayOfWeek === 'Thursday') return { ...d, splitTitle: 'Legs A (Quads, Hamstrings & Calves)' };
+      if (d.dayOfWeek === 'Friday') return { ...d, splitTitle: 'Push B (Hypertrophy Focus)' };
+      if (d.dayOfWeek === 'Saturday') return { ...d, splitTitle: 'Pull B (Width & Arm Peak)' };
+      if (d.dayOfWeek === 'Sunday') return { ...d, splitTitle: 'Legs B (Posterior Chain & Abs)' };
+      return d;
+    })
+  },
+  'upper-lower-4day': {
+    id: 'upper-lower-4day',
+    name: 'Upper / Lower (4-Day Split)',
+    subtitle: 'Tue/Wed & Fri/Sat heavy compound Upper/Lower with 3 recovery days',
+    days: FORMA_WORKOUT_DAYS.map((d) => {
+      if (d.dayOfWeek === 'Tuesday') return { ...d, splitTitle: 'Upper Body A (Strength & Press)' };
+      if (d.dayOfWeek === 'Wednesday') return { ...d, splitTitle: 'Lower Body A (Squat & Hinge)' };
+      if (d.dayOfWeek === 'Thursday')
+        return { ...d, splitTitle: 'Active Mobility & Cardio Recovery', isRestDay: true, exercises: [] };
+      if (d.dayOfWeek === 'Friday') return { ...d, splitTitle: 'Upper Body B (Hypertrophy Volume)' };
+      if (d.dayOfWeek === 'Saturday') return { ...d, splitTitle: 'Lower Body B (Glutes, Quads & Core)' };
+      if (d.dayOfWeek === 'Sunday')
+        return { ...d, splitTitle: 'Sunday Recovery & Stretching', isRestDay: true, exercises: [] };
+      return d;
+    })
+  },
+  'full-body-3day': {
+    id: 'full-body-3day',
+    name: 'Full Body (3-Day Athletic)',
+    subtitle: 'Tue / Thu / Sat Full-Body compound sessions for busy schedules',
+    days: FORMA_WORKOUT_DAYS.map((d) => {
+      if (d.dayOfWeek === 'Tuesday') return { ...d, splitTitle: 'Full Body A (Bench, Squat & Row)' };
+      if (d.dayOfWeek === 'Thursday') return { ...d, splitTitle: 'Full Body B (RDL, Incline & Pulldown)' };
+      if (d.dayOfWeek === 'Saturday') return { ...d, splitTitle: 'Full Body C (Hypertrophy & Arms)' };
+      if (['Monday', 'Wednesday', 'Friday', 'Sunday'].includes(d.dayOfWeek)) {
+        return { ...d, splitTitle: 'Rest & 30-Min Cardio Recovery', isRestDay: true, exercises: [] };
+      }
+      return d;
+    })
+  },
+  'strength-5x5': {
+    id: 'strength-5x5',
+    name: '5×5 Strength Foundation',
+    subtitle: 'Barbell compound progressive overload focused on raw 1RM strength',
+    days: FORMA_WORKOUT_DAYS.map((d) => ({
+      ...d,
+      exercises: d.exercises.map((ex) => ({ ...ex, sets: 5, repRange: '5', restSeconds: 150 }))
+    }))
+  }
+};
+
 interface FormaState {
-  // Navigation & UI
+  // Navigation & Theme Preferences
   activeTab: NavTab;
   setActiveTab: (tab: NavTab) => void;
+  themePreset: ThemePreset;
+  setThemePreset: (theme: ThemePreset) => void;
+  effortScale: EffortScale;
+  setEffortScale: (scale: EffortScale) => void;
+  streakShieldDates: string[];
+  toggleStreakShield: (dateStr: string) => void;
 
   // Profile & Onboarding
   profile: UserProfile;
@@ -108,15 +225,19 @@ interface FormaState {
   updateProfile: (updates: Partial<UserProfile>) => void;
   completeOnboarding: (profileData: Partial<UserProfile>) => void;
 
-  // Master Data & Custom Programs
+  // Master Data, Templates & Progression Models
   exercises: Exercise[];
   workoutDays: WorkoutDay[];
+  activeTemplateId: string;
+  applySplitTemplate: (templateId: string) => void;
+  progressionModels: Record<string, ProgressionModel>;
+  setExerciseProgressionModel: (exerciseId: string, model: ProgressionModel) => void;
   addCustomExercise: (exercise: Exercise) => void;
   updateWorkoutDay: (dayOfWeek: string, updates: Partial<WorkoutDay>) => void;
   swapWorkoutDays: (dayA: string, dayB: string) => void;
   addExerciseToWorkoutDay: (dayOfWeek: string, exerciseId: string) => void;
 
-  // Phase 5 Power-ups
+  // Training Features
   isDeloadWeek: boolean;
   toggleDeloadWeek: () => void;
   availableEquipment: Record<Equipment, boolean>;
@@ -124,8 +245,13 @@ interface FormaState {
   progressPhotos: ProgressPhoto[];
   addProgressPhoto: (photo: Omit<ProgressPhoto, 'id'>) => void;
   deleteProgressPhoto: (id: string) => void;
+  bodyMeasurements: BodyMeasurementLog[];
+  addBodyMeasurement: (entry: Omit<BodyMeasurementLog, 'id'>) => void;
+  deleteBodyMeasurement: (id: string) => void;
   saveSessionFeedback: (sessionId: string, pumpRating: 'Low' | 'Good' | 'Insane', jointComfort: 'Great' | 'Tight' | 'Pain') => void;
   importWorkoutsFromCSV: (sessions: WorkoutSession[]) => void;
+  exportFullBackupJSON: () => string;
+  restoreFullBackupJSON: (jsonStr: string) => boolean;
 
   // History & Logs
   workoutSessions: WorkoutSession[];
@@ -135,10 +261,8 @@ interface FormaState {
   dailyHabits: Record<string, DailyHabitLog>;
   exerciseSetupPins: Record<string, string>;
   favorites: string[];
-  isPro: boolean;
-  toggleIsPro: () => void;
 
-  // Actions for Phase 2-4
+  // Actions
   logBodyWeight: (weightKg: number, date?: string, note?: string) => void;
   deleteBodyWeightLog: (id: string) => void;
   logHabit: (date: string, updates: Partial<DailyHabitLog>) => void;
@@ -152,6 +276,8 @@ interface FormaState {
   addSetToExercise: (exerciseLogId: string) => void;
   removeSetFromExercise: (exerciseLogId: string, setId: string) => void;
   toggleSupersetOnExercise: (exerciseLogId: string) => void;
+  deferActiveExercise: (exerciseLogId: string) => void;
+  swapActiveExercise: (exerciseLogId: string, newExerciseId: string) => void;
   finishActiveWorkout: (feedback?: { pumpRating?: 'Low' | 'Good' | 'Insane'; jointComfort?: 'Great' | 'Tight' | 'Pain' }) => WorkoutSession | null;
   cancelActiveWorkout: () => void;
 
@@ -196,6 +322,19 @@ export const useFormaStore = create<FormaState>()(
     (set, get) => ({
       activeTab: 'dashboard',
       setActiveTab: (tab) => set({ activeTab: tab }),
+      themePreset: 'obsidian-volt',
+      setThemePreset: (themePreset) => set({ themePreset }),
+      effortScale: 'RPE',
+      setEffortScale: (effortScale) => set({ effortScale }),
+      streakShieldDates: ['2026-11-24'],
+      toggleStreakShield: (dateStr) => set((state) => {
+        const exists = state.streakShieldDates.includes(dateStr);
+        return {
+          streakShieldDates: exists
+            ? state.streakShieldDates.filter((d) => d !== dateStr)
+            : [...state.streakShieldDates, dateStr]
+        };
+      }),
 
       profile: INITIAL_USER_PROFILE,
       isOnboarded: true,
@@ -207,6 +346,27 @@ export const useFormaStore = create<FormaState>()(
 
       exercises: BUNDLED_EXERCISES,
       workoutDays: FORMA_WORKOUT_DAYS,
+      activeTemplateId: 'viktry-6day',
+      applySplitTemplate: (templateId) => set((state) => {
+        const tpl = SPLIT_TEMPLATES[templateId] || SPLIT_TEMPLATES['viktry-6day'];
+        return {
+          activeTemplateId: tpl.id,
+          workoutDays: tpl.days.map((d) => ({ ...d, exercises: [...d.exercises] }))
+        };
+      }),
+      progressionModels: {
+        'barbell-bench-press': 'double',
+        'barbell-squat': 'linear',
+        'romanian-deadlift': 'linear',
+        'lat-pulldown': 'double'
+      },
+      setExerciseProgressionModel: (exerciseId, model) => set((state) => ({
+        progressionModels: {
+          ...state.progressionModels,
+          [exerciseId]: model
+        }
+      })),
+
       addCustomExercise: (exercise) => set((state) => ({ exercises: [exercise, ...state.exercises] })),
       updateWorkoutDay: (dayOfWeek, updates) => set((state) => ({
         workoutDays: state.workoutDays.map((d) => d.dayOfWeek === dayOfWeek ? { ...d, ...updates } : d)
@@ -243,7 +403,6 @@ export const useFormaStore = create<FormaState>()(
             exercises: [...d.exercises, { exerciseId, sets: 3, repRange: '10-12', restSeconds: 90 }]
           };
         });
-        // Also if there's an activeWorkout on that day, append to activeWorkout
         let updatedActive = state.activeWorkout;
         if (updatedActive && updatedActive.dayOfWeek === dayOfWeek) {
           const exMeta = state.exercises.find((e) => e.id === exerciseId);
@@ -283,6 +442,15 @@ export const useFormaStore = create<FormaState>()(
       deleteProgressPhoto: (id) => set((state) => ({
         progressPhotos: state.progressPhotos.filter((p) => p.id !== id)
       })),
+      bodyMeasurements: INITIAL_BODY_MEASUREMENTS,
+      addBodyMeasurement: (entry) => set((state) => ({
+        bodyMeasurements: [...state.bodyMeasurements, { ...entry, id: `meas-${Date.now()}` }].sort((a, b) =>
+          a.date.localeCompare(b.date)
+        )
+      })),
+      deleteBodyMeasurement: (id) => set((state) => ({
+        bodyMeasurements: state.bodyMeasurements.filter((m) => m.id !== id)
+      })),
       saveSessionFeedback: (sessionId, pumpRating, jointComfort) => set((state) => ({
         workoutSessions: state.workoutSessions.map((s) =>
           s.id === sessionId ? { ...s, pumpRating, jointComfort } : s
@@ -291,6 +459,52 @@ export const useFormaStore = create<FormaState>()(
       importWorkoutsFromCSV: (sessions) => set((state) => ({
         workoutSessions: [...sessions, ...state.workoutSessions]
       })),
+      exportFullBackupJSON: () => {
+        const st = get();
+        const payload = {
+          app: 'VIKTRY',
+          version: '6.0-ultimate',
+          exportedAt: new Date().toISOString(),
+          profile: st.profile,
+          themePreset: st.themePreset,
+          effortScale: st.effortScale,
+          streakShieldDates: st.streakShieldDates,
+          availableEquipment: st.availableEquipment,
+          workoutDays: st.workoutDays,
+          workoutSessions: st.workoutSessions,
+          cardioSessions: st.cardioSessions,
+          bodyWeightLogs: st.bodyWeightLogs,
+          bodyMeasurements: st.bodyMeasurements,
+          progressPhotos: st.progressPhotos,
+          exerciseSetupPins: st.exerciseSetupPins,
+          progressionModels: st.progressionModels
+        };
+        return JSON.stringify(payload, null, 2);
+      },
+      restoreFullBackupJSON: (jsonStr) => {
+        try {
+          const parsed = JSON.parse(jsonStr);
+          if (!parsed || typeof parsed !== 'object') return false;
+          set((state) => ({
+            profile: parsed.profile || state.profile,
+            themePreset: parsed.themePreset || state.themePreset,
+            effortScale: parsed.effortScale || state.effortScale,
+            streakShieldDates: parsed.streakShieldDates || state.streakShieldDates,
+            availableEquipment: parsed.availableEquipment || state.availableEquipment,
+            workoutDays: parsed.workoutDays || state.workoutDays,
+            workoutSessions: parsed.workoutSessions || state.workoutSessions,
+            cardioSessions: parsed.cardioSessions || state.cardioSessions,
+            bodyWeightLogs: parsed.bodyWeightLogs || state.bodyWeightLogs,
+            bodyMeasurements: parsed.bodyMeasurements || state.bodyMeasurements,
+            progressPhotos: parsed.progressPhotos || state.progressPhotos,
+            exerciseSetupPins: parsed.exerciseSetupPins || state.exerciseSetupPins,
+            progressionModels: parsed.progressionModels || state.progressionModels
+          }));
+          return true;
+        } catch {
+          return false;
+        }
+      },
 
       workoutSessions: INITIAL_WORKOUT_SESSIONS,
       cardioSessions: INITIAL_CARDIO_SESSIONS,
@@ -304,8 +518,6 @@ export const useFormaStore = create<FormaState>()(
         'lat-pulldown': 'Knee pad notch #3 · Wide bar'
       },
       favorites: ['barbell-bench-press', 'barbell-squat', 'romanian-deadlift', 'lat-pulldown'],
-      isPro: true,
-      toggleIsPro: () => set((state) => ({ isPro: !state.isPro })),
 
       logBodyWeight: (weightKg, targetDate, note) => set((state) => {
         const date = targetDate || new Date().toISOString().split('T')[0];
@@ -379,7 +591,9 @@ export const useFormaStore = create<FormaState>()(
             type: 'N',
             weight: lastSet ? lastSet.weight : 50,
             reps: lastSet ? lastSet.reps : 10,
-            completed: false
+            completed: false,
+            previousWeight: lastSet?.previousWeight || 67.5,
+            previousReps: lastSet?.previousReps || 10
           };
           return { ...ex, sets: [...ex.sets, newSet] };
         });
@@ -398,6 +612,7 @@ export const useFormaStore = create<FormaState>()(
           activeWorkout: { ...state.activeWorkout, exercises: updatedExercises }
         };
       }),
+      // Supports Supersets (2), Trisets (3), and Circuits (4+)
       toggleSupersetOnExercise: (exerciseLogId) => set((state) => {
         if (!state.activeWorkout) return state;
         const exercises = [...state.activeWorkout.exercises];
@@ -406,28 +621,84 @@ export const useFormaStore = create<FormaState>()(
 
         const current = exercises[idx];
         if (current.supersetGroupId) {
-          // Unlink superset
+          // If the next exercise is NOT in this group yet, add it to extend to a Triset / Circuit!
+          const nextEx = exercises[idx + 1];
+          if (nextEx && nextEx.supersetGroupId !== current.supersetGroupId) {
+            exercises[idx + 1] = { ...nextEx, supersetGroupId: current.supersetGroupId };
+            return {
+              activeWorkout: { ...state.activeWorkout, exercises }
+            };
+          }
+          // Otherwise unlink this exercise from the group
           const groupId = current.supersetGroupId;
+          const remainingInGroup = exercises.filter((e) => e.supersetGroupId === groupId && e.id !== exerciseLogId);
           return {
             activeWorkout: {
               ...state.activeWorkout,
-              exercises: exercises.map((e) => e.supersetGroupId === groupId ? { ...e, supersetGroupId: undefined } : e)
+              exercises: exercises.map((e) => {
+                if (e.id === exerciseLogId) return { ...e, supersetGroupId: undefined };
+                if (remainingInGroup.length < 2 && e.supersetGroupId === groupId) {
+                  return { ...e, supersetGroupId: undefined };
+                }
+                return e;
+              })
             }
           };
         } else {
-          // Link with next exercise (or previous if last)
+          // Check if previous exercise already has a supersetGroupId to join (forming Triset/Circuit)
+          const prevEx = idx > 0 ? exercises[idx - 1] : null;
+          if (prevEx?.supersetGroupId) {
+            exercises[idx] = { ...exercises[idx], supersetGroupId: prevEx.supersetGroupId };
+            return {
+              activeWorkout: { ...state.activeWorkout, exercises }
+            };
+          }
+          // Otherwise link with next exercise (or previous if last)
           const partnerIdx = idx < exercises.length - 1 ? idx + 1 : idx - 1;
           if (partnerIdx < 0 || partnerIdx >= exercises.length) return state;
           const groupId = `ss-${Date.now()}`;
           exercises[idx] = { ...exercises[idx], supersetGroupId: groupId };
           exercises[partnerIdx] = { ...exercises[partnerIdx], supersetGroupId: groupId };
           return {
-            activeWorkout: {
-              ...state.activeWorkout,
-              exercises
-            }
+            activeWorkout: { ...state.activeWorkout, exercises }
           };
         }
+      }),
+      // "Machine Busy — Defer Exercise" moves exercise to bottom of today's queue
+      deferActiveExercise: (exerciseLogId) => set((state) => {
+        if (!state.activeWorkout) return state;
+        const exercises = [...state.activeWorkout.exercises];
+        const idx = exercises.findIndex((e) => e.id === exerciseLogId);
+        if (idx === -1 || idx === exercises.length - 1) return state;
+        const [deferred] = exercises.splice(idx, 1);
+        exercises.push(deferred);
+        return {
+          activeWorkout: {
+            ...state.activeWorkout,
+            exercises
+          }
+        };
+      }),
+      // "1-Tap Equipment Occupied — Smart Swap" replaces exercise in place
+      swapActiveExercise: (exerciseLogId, newExerciseId) => set((state) => {
+        if (!state.activeWorkout) return state;
+        const newMeta = state.exercises.find((e) => e.id === newExerciseId);
+        if (!newMeta) return state;
+        const updatedExercises = state.activeWorkout.exercises.map((ex) => {
+          if (ex.id !== exerciseLogId) return ex;
+          return {
+            ...ex,
+            exerciseId: newMeta.id,
+            exerciseName: newMeta.name,
+            muscleGroup: newMeta.muscleGroup
+          };
+        });
+        return {
+          activeWorkout: {
+            ...state.activeWorkout,
+            exercises: updatedExercises
+          }
+        };
       }),
       finishActiveWorkout: (feedback) => {
         const state = get();
@@ -591,24 +862,36 @@ export const useFormaStore = create<FormaState>()(
       }),
 
       resetAllData: () => set({
+        profile: INITIAL_USER_PROFILE,
         exercises: BUNDLED_EXERCISES,
         workoutDays: FORMA_WORKOUT_DAYS,
+        activeTemplateId: 'viktry-6day',
         workoutSessions: INITIAL_WORKOUT_SESSIONS,
         cardioSessions: INITIAL_CARDIO_SESSIONS,
         bodyMetrics: INITIAL_BODY_METRICS,
         bodyWeightLogs: INITIAL_BODY_WEIGHT_LOGS,
+        bodyMeasurements: INITIAL_BODY_MEASUREMENTS,
         progressPhotos: INITIAL_PROGRESS_PHOTOS,
         activeWorkout: null,
         activeCardio: null
       })
     }),
     {
-      name: 'forma-storage-v5',
+      name: 'viktry-storage-v6',
       merge: (persistedState: any, currentState) => {
+        const mergedProfile = {
+          ...INITIAL_USER_PROFILE,
+          ...(persistedState?.profile || {}),
+          displayName:
+            !persistedState?.profile?.displayName ||
+            persistedState?.profile?.displayName === 'Alex Mercer'
+              ? 'Vijayakumar'
+              : persistedState.profile.displayName
+        };
         return {
           ...currentState,
           ...(persistedState || {}),
-          // Always ensure all 139 bundled exercises from exercise-gifs.json are present
+          profile: mergedProfile,
           exercises: getAllBundledExercises(persistedState?.exercises || MASTER_EXERCISES)
         };
       }

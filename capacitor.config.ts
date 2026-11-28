@@ -1,8 +1,8 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.forma.app',
-  appName: 'FORMA',
+  appId: 'com.viktry.app',
+  appName: 'VIKTRY',
   webDir: 'dist',
   server: {
     androidScheme: 'https'
@@ -11,7 +11,7 @@ const config: CapacitorConfig = {
     Haptics: {},
     StatusBar: {
       style: 'DARK',
-      backgroundColor: '#08090C'
+      backgroundColor: '#080A0F'
     }
   }
 };
