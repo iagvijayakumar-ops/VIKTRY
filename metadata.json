@@ -1,0 +1,6 @@
+{
+  "name": "FORMA",
+  "description": "Personal Fitness Command Center — Structured Hypertrophy, Cardio & Recovery Intelligence",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
